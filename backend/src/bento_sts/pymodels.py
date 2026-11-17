@@ -63,6 +63,12 @@ class Relationship(Entity):
     model: str
 
 
+class RelationshipResponse(Relationship):
+    source: str
+    target: str
+    multiplicity: str | None = None
+
+
 class Concept(Entity):
     type: Literal['Concept'] = 'Concept'
 

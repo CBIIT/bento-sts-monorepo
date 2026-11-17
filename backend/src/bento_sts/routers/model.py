@@ -5,6 +5,10 @@ from ..dependencies import paging_params
 from ..converters import neo_to_py
 from ..pymodels import Model, Node, PropertyResponse, Term
 from ..utility.version_utils import model_version_compare
+from ..relationships import get_relationships
+from ..pymodels import RelationshipResponse
+from ..pymodels import CDE
+from ..cdes import get_property_cdes
 
 router = APIRouter(
     prefix="/model",
@@ -12,6 +16,24 @@ router = APIRouter(
 )
 
 PROPERTY_NOT_EXISTS = "Property exists, but does not use an acceptable value set."
+
+
+@router.get('/{modelHandle}/version/{versionString}/node/{nodeHandle}/property/{propHandle}/cdes',
+            summary='Get explicit caDSR CDE associations for a property',
+            responses={404: {'description': 'Property not found'},
+                       503: {'description': 'CDE associations unavailable'}})
+def property_cdes_get(request: Request, modelHandle: str, versionString: str, nodeHandle: str, propHandle: str) -> List[CDE]:
+    return get_property_cdes(request.state.mdb, modelHandle, versionString, nodeHandle, propHandle)
+
+
+@router.get('/{modelHandle}/version/{versionString}/relationships',
+            summary='Get directed relationships for a model version',
+            responses={404: {'description': 'Model version not found'},
+                       503: {'description': 'Relationships unavailable'}})
+def model_relationships_get(request: Request, modelHandle: str, versionString: str) -> List[RelationshipResponse]:
+    return get_relationships(request.state.mdb, modelHandle, versionString)
+
+
 PROPERTY_ERROR_EXAMPLES = {
     "description": "Property not found or has no value set",
     "content": {
