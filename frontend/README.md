@@ -22,7 +22,7 @@ npm run dev
 
 `generate:api` uses `../backend/.venv/bin/python` by default; install the backend package/dependencies first. Set `STS_PYTHON` to select another interpreter. Generation imports FastAPI OpenAPI with dummy connection settings; it does not query a database. Alternatively supply a local schema file with `npm run generate:api -- /absolute/path/openapi.json`. Both routes canonicalize the JSON and regenerate `src/api/schema.d.ts`; do not edit generated files manually.
 
-Development serves `http://127.0.0.1:25173`. Requests to `/api/*` proxy to `http://127.0.0.1:28000/*`. Set `BE_API_BASE_URL` in `frontend/.env` to change that target, then restart Vite. Copy `.env.example` to `.env` for a fresh checkout. This server-side variable is not exposed to browser code. Database credentials belong only in the API environment.
+Development serves `http://127.0.0.1:25173`. An empty `BE_API_BASE_URL` uses internal MSW; a URL proxies `/api/*` to that backend. Set it in `frontend/.env`, then restart Vite. Copy `.env.example` to `.env` for a fresh checkout. This server-side variable is not exposed to browser code. Database credentials belong only in the API environment.
 
 The explicitly selected `vite.config.ts` and `playwright.browse.config.ts` avoid pre-existing generated configuration files. Builds write to `build/`, preserving the pre-existing untracked `dist/` directory.
 
@@ -63,27 +63,27 @@ The E2E suite includes `e2e/design-review.spec.ts`, which captures Browse Models
 
 ## Choose the API with .env
 
-The frontend always runs with `npm run dev` (or `npm run build:preview`).
-Set only `BE_API_BASE_URL` in `frontend/.env`, then restart the frontend:
+The frontend runs with `npm run dev` (or `npm run build:preview`).
+Set only `BE_API_BASE_URL` in `frontend/.env`:
 
 ```dotenv
-# Actual backend
-BE_API_BASE_URL=http://127.0.0.1:28000
-# For the snapshot server, use http://127.0.0.1:28001 instead.
+# Empty or unset: browser-internal MSW using the captured snapshot.
+BE_API_BASE_URL=
+# A nonempty URL: actual backend via /api proxy, with MSW disabled.
+# BE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-For backend-free development, start `npm run mocks:serve` in another terminal
-and set `BE_API_BASE_URL=http://127.0.0.1:28001`. The snapshot API listens on
-loopback port 28001 (`MOCK_API_PORT` overrides the port). It provides the captured
-model inventory and every captured version's node list, without a database.
-The frontend sends `/api/*` to Vite, which strips `/api` and forwards to the
-configured API. Both real and mock APIs use `/v2/*` routes. No mock flag or
-special Vite mode is needed. This setting applies to Vite dev/preview; deployed
-Nginx routing remains configured separately in `nginx.conf`.
-
-Browser MSW interception has been removed; old MSW registrations are unregistered
-on page load. Reload existing tabs after updating. MSW remains in the API-client
-unit tests to simulate success, empty data, and errors.
+No separate mock server or mock port is required. In mock mode, the frontend
+loads `/mock-data/snapshot.json`, starts MSW, and only then renders the application.
+Uncaptured API calls return 501 instead of leaking to the real backend. In live
+mode, the old MSW registration is removed and Vite proxies `/api/*` to the configured
+backend, stripping `/api`. No additional environment flag is used.
+Restart Vite after changing `.env`; rebuild for preview or deployment because
+mock activation is decided at build time. Mock deployments require HTTPS (localhost
+also supports Service Workers). Live builds exclude the snapshot and MSW browser
+bundle. The worker asset alone does not activate mocking.
+The optional `mocks:serve` command is retained for standalone snapshot consumers;
+it is not part of the normal FE workflow.
 
 Responses are stored in `src/mocks/snapshot.json`, with their capture timestamp.
 To refresh them from the actual backend, run:
@@ -92,13 +92,11 @@ To refresh them from the actual backend, run:
 BE_API_BASE_URL=http://127.0.0.1:28000 npm run mocks:capture
 ```
 
-The explicit override avoids capturing from the mock server when `.env` points
-there. Capture only performs GET requests and replaces the snapshot after all
+Pass an explicit real backend URL when capturing data. Capture only performs GET requests and replaces the snapshot after all
 requests complete. These are separate reads, not a transactional database export.
 Review the data diff before committing. The snapshot covers Browse Models and
 model details, not all STS endpoints. Unsupported requests return 501 and unknown
-model node lists return 404. Mock responses include `X-Mock-API: snapshot` so
-routing can be checked in browser developer tools. Production JS excludes fixtures.
+model node lists return 404. Browser mock responses can be identified as Service Worker responses in developer tools.
 
 ## Entity-detail design (live Figma, 2026-11-30)
 
@@ -132,7 +130,7 @@ backend change before switching the FE to a live API that lacks the new route.
 
 The model/node snapshot alone does not include property/term/CDE requests. After
 deploying the new backend routes, capture those separately from that API and
-restart the mock server:
+restart or rebuild the frontend:
 
 ```sh
 BE_API_BASE_URL=https://sts-dev.cancer.gov npm run mocks:capture-details
@@ -145,7 +143,7 @@ BE_API_BASE_URL=https://sts-dev.cancer.gov npm run mocks:capture-details -- --al
 Actual 404 responses are retained. Uncaptured requests still fail explicitly;
 the mock API never silently forwards them to a live backend.
 
-Run `npm run test:e2e:details` with the mock API and FE preview running to verify the recorded PSDC detail flow, responsive layout, and accessibility. Unit tests run with `npm test`. `detailCaptureErrors` records upstream non-404 failures; their status is preserved instead of inventing successful data.
+Run `npm run test:e2e:details` with an internal-mock FE build and preview running to verify the recorded PSDC detail flow, responsive layout, and accessibility. Unit tests run with `npm test`. `detailCaptureErrors` records upstream non-404 failures; their status is preserved instead of inventing successful data.
 
 The CDE snapshot contains 5,780 property association responses and 981 CDE details.
 `cdesCapturedAt` and `cdesSource` record provenance. Official value-set values and

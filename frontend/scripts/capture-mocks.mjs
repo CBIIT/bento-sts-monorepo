@@ -4,7 +4,8 @@ import { loadEnv } from 'vite';
 
 // Read-only HTTP snapshot: never connects directly to Neo4j or stores credentials.
 const env = loadEnv('development', fileURLToPath(new URL('../', import.meta.url)), 'BE_API_BASE_URL');
-const origin = new URL(env.BE_API_BASE_URL || 'http://127.0.0.1:28000');
+if (!env.BE_API_BASE_URL?.trim()) throw new Error('Set BE_API_BASE_URL to a real backend URL before capturing snapshots.');
+const origin = new URL(env.BE_API_BASE_URL.trim());
 if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password) {
   throw new Error('Use an HTTP(S) API URL without embedded credentials.');
 }

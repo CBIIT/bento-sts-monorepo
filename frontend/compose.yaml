@@ -4,10 +4,12 @@ services:
     image: mdb-frontend:${FE_BUILD_TARGET:-production}
     build:
       context: .
+      args:
+        BE_API_BASE_URL: ${BE_API_BASE_URL:-}
       target: ${FE_BUILD_TARGET:-production}
     ports:
       - '127.0.0.1:${FE_PORT:-28080}:8080'
     environment:
-      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:28000}
+      API_UPSTREAM: ${BE_API_BASE_URL:-http://127.0.0.1:8000}
     extra_hosts:
       - 'host.docker.internal:host-gateway'

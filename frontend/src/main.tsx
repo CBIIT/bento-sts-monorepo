@@ -6,8 +6,11 @@ import './styles.css';
 import App from './App';
 const client = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false } } });
 async function bootstrap() {
-  // Retire the previously used browser worker so API routing belongs to the proxy.
-  if ('serviceWorker' in navigator) {
+  if (__USE_INTERNAL_MOCK__) {
+    const { startBrowserMocks } = await import('./mocks/browser');
+    await startBrowserMocks();
+  } else if ('serviceWorker' in navigator) {
+    // Remove only our old mock worker when switching back to a real API.
     const registrations = await navigator.serviceWorker.getRegistrations();
     await Promise.all(registrations.filter(registration => {
       const worker = registration.active || registration.waiting || registration.installing;
