@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+.git
+.env
+.env.*
+qa-results
+test-results
+playwright-report
+coverage
+*.log
+.DS_Store
