@@ -1,0 +1,413 @@
+{
+  "component_map": ".sdlc/design/2026-12-01/component-map.md",
+  "task_plan": ".sdlc/tasks/DATATEAM-801/plan.md",
+  "note": "Whole-row statuses. Scoped historical passes are retained in the linked report, not promoted to whole-row PASS. This index is not a new visual execution.",
+  "rows": [
+    {
+      "id": "BM-01",
+      "nodes": [
+        "221:21108",
+        "221:21740"
+      ],
+      "consumers": [
+        "frontend/src/App.tsx",
+        "frontend/src/styles.css"
+      ],
+      "owner": "UI + QA",
+      "expected": "Title, section placement, spacing, typography, header controls; compare at source viewport 1700\u00d71015, then declared responsive probes",
+      "actual": "Header inspected previously; complete page comparison NOT RUN.",
+      "functional": "NOT RUN",
+      "visual": "NOT RUN",
+      "evidence": {
+        "report": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md",
+        "source_hashes": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/source-hashes.json",
+        "scope": "partial-row",
+        "artifacts": []
+      },
+      "independent_review": {
+        "status": "NOT RUN"
+      }
+    },
+    {
+      "id": "BM-02",
+      "nodes": [
+        "221:21125"
+      ],
+      "consumers": [
+        "frontend/src/App.tsx",
+        "frontend/src/styles.css"
+      ],
+      "owner": "UI + QA",
+      "expected": "Width, colors, active navigation, Global Search text entry, focus/collapse behavior; distinguish unavailable destinations from working navigation",
+      "actual": "Global Search, Search Terms and Compare Models unavailable; complete visual comparison NOT RUN.",
+      "functional": "BLOCKED",
+      "visual": "NOT RUN",
+      "evidence": {
+        "report": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md",
+        "source_hashes": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/source-hashes.json",
+        "scope": "partial-row",
+        "artifacts": []
+      },
+      "independent_review": {
+        "status": "NOT RUN"
+      }
+    },
+    {
+      "id": "BM-03",
+      "nodes": [
+        "447:9767",
+        "447:9766",
+        "447:9768",
+        "459:10465",
+        "447:9789"
+      ],
+      "consumers": [
+        "frontend/src/App.tsx",
+        "frontend/src/styles.css",
+        "frontend/src/api/client.ts"
+      ],
+      "owner": "UI + QA",
+      "expected": "Default copy; expanded full names from API; selected abbreviations; two-selection limit; clear; Escape/outside dismissal; row/control geometry, border and typography",
+      "actual": "Executed behavior scenarios passed; complete default/expanded/selected visual coverage NOT RUN.",
+      "functional": "NOT RUN",
+      "visual": "NOT RUN",
+      "evidence": {
+        "report": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md",
+        "source_hashes": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/source-hashes.json",
+        "scope": "partial-row",
+        "artifacts": []
+      },
+      "independent_review": {
+        "status": "NOT RUN"
+      }
+    },
+    {
+      "id": "BM-04",
+      "nodes": [
+        "215:20211",
+        "215:20213",
+        "470:19675"
+      ],
+      "consumers": [
+        "frontend/src/App.tsx",
+        "frontend/src/styles.css",
+        "frontend/src/api/client.ts"
+      ],
+      "owner": "UI + QA",
+      "expected": "Short-name title, full-name description, resource link, current badge and version on one row, date policy, counters, View Details; dimensions, spacing, colors and fonts",
+      "actual": "Corrected card elements passed a scoped self-check; complete row and independent review NOT RUN.",
+      "functional": "NOT RUN",
+      "visual": "NOT RUN",
+      "evidence": {
+        "report": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md",
+        "source_hashes": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/source-hashes.json",
+        "scope": "partial-row",
+        "artifacts": [
+          ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/current-card.png"
+        ]
+      },
+      "independent_review": {
+        "status": "NOT RUN"
+      }
+    },
+    {
+      "id": "BM-05",
+      "nodes": [
+        "505:14917"
+      ],
+      "consumers": [
+        "frontend/src/App.tsx",
+        "frontend/src/styles.css",
+        "frontend/src/api/client.ts"
+      ],
+      "owner": "UI + QA",
+      "expected": "Non-current variant compared separately; badge absent; version, name, metadata and actions correctly placed; no sample Figma values hardcoded",
+      "actual": "Corrected historical card elements passed a scoped self-check; complete row and independent review NOT RUN.",
+      "functional": "NOT RUN",
+      "visual": "NOT RUN",
+      "evidence": {
+        "report": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md",
+        "source_hashes": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/source-hashes.json",
+        "scope": "partial-row",
+        "artifacts": [
+          ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/historical-card.png"
+        ]
+      },
+      "independent_review": {
+        "status": "NOT RUN"
+      }
+    },
+    {
+      "id": "BM-06",
+      "nodes": [
+        "439:9586",
+        "221:21740"
+      ],
+      "consumers": [
+        "frontend/src/App.tsx",
+        "frontend/src/styles.css",
+        "frontend/src/api/client.ts"
+      ],
+      "owner": "UI + QA",
+      "expected": "Default distinct-model count; all-version mode retains primary count and adds secondary version count per requirement; data and layout checked separately",
+      "actual": "Selected count scenario passed; all-version Figma reference and complete comparison not established.",
+      "functional": "NOT RUN",
+      "visual": "NOT RUN",
+      "evidence": {
+        "report": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md",
+        "source_hashes": ".sdlc/verification/DATATEAM-801/evidence/20261201-design-card-correction/source-hashes.json",
+        "scope": "partial-row",
+        "artifacts": []
+      },
+      "independent_review": {
+        "status": "NOT RUN"
+      }
+    }
+  ],
+  "requirements_spec": ".sdlc/specs/DATATEAM-801/spec.md",
+  "requirements_sha256": "db255b13b2cc49e91bc66282d984771a5dea69d2ce912ecfe80b8ae8d8ed4b0d",
+  "requirements": [
+    {
+      "id": "AC-01",
+      "map_ids": [
+        "BM-01"
+      ],
+      "owner": "UI / QA",
+      "expected": "The landing view is titled Browse Models and presents a card-based model listing.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-02",
+      "map_ids": [
+        "BM-04"
+      ],
+      "owner": "UI / QA",
+      "expected": "Initial loading resolves to one current-version card per model.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-03",
+      "map_ids": [
+        "BM-06"
+      ],
+      "owner": "UI / QA",
+      "expected": "The primary count represents distinct models, independent of how many versions are displayed.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-04",
+      "map_ids": [
+        "BM-05",
+        "BM-06"
+      ],
+      "owner": "UI / QA",
+      "expected": "Including older versions shows eligible model/version cards and the secondary model/version count; returning to current-only mode hides the secondary count.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-05",
+      "map_ids": [
+        "BM-01"
+      ],
+      "owner": "UI / QA",
+      "expected": "The default ordering is short model name ascending, then version descending.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts",
+        "frontend/src/api/client.test.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-06",
+      "map_ids": [
+        "BM-03"
+      ],
+      "owner": "UI / QA",
+      "expected": "Model inclusion/exclusion and supported sort selections are reversible and update results consistently.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-07",
+      "map_ids": [
+        "BM-02"
+      ],
+      "owner": "UI / QA",
+      "expected": "The left vertical sidebar contains a Global Search text entry box (\"Search all of MDB-STS\") that searches model entities beyond the default displayed model cards. A card-name filter is not a substitute.",
+      "actual": "Required integration unavailable.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "id": "AC-08",
+      "map_ids": [
+        "BM-02"
+      ],
+      "owner": "UI / QA",
+      "expected": "Search Terms and Compare Models navigation opens their actual agreed views. Coming-soon labels do not satisfy this criterion.",
+      "actual": "Required integration unavailable.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "id": "AC-09",
+      "map_ids": [
+        "BM-04",
+        "BM-05"
+      ],
+      "owner": "UI / QA",
+      "expected": "Cards show the agreed descriptors; View Details preserves the selected model and version.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-10",
+      "map_ids": [],
+      "owner": "UI / QA",
+      "expected": "Loading, empty, and error states are distinguishable; failures are not rendered as zero models.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-11",
+      "map_ids": [
+        "BM-01",
+        "BM-02",
+        "BM-03"
+      ],
+      "owner": "UI / QA",
+      "expected": "Controls have accessible names, keyboard operation, visible focus, and understandable state/error announcements.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-12",
+      "map_ids": [],
+      "owner": "API / QA",
+      "expected": "Existing STS endpoint behavior remains compatible.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "backend/tests/test_models_counts.py",
+        "qa/browse-models/http-check.py"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-14",
+      "map_ids": [],
+      "owner": "API / QA",
+      "expected": "Default `/v2/models/` consumers receive the unchanged contract; opting in adds accurate model/version statistics without per-model query fan-out.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "backend/tests/test_models_counts.py",
+        "qa/browse-models/http-check.py"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-15",
+      "map_ids": [
+        "BM-03",
+        "BM-04",
+        "BM-05",
+        "BM-06"
+      ],
+      "owner": "UI / QA",
+      "expected": "Client derivation over the full inventory preserves current selection, model filtering/sorting, totals, paging and URL/detail behavior. It does not require retaining a standalone header search input.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts",
+        "frontend/src/api/client.test.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-16",
+      "map_ids": [],
+      "owner": "API / QA",
+      "expected": "Audit and migrate consumers before removing `/v2/model-cards`; publish regenerated types and fresh compatibility, integration and browser evidence.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "backend/tests/test_models_counts.py",
+        "qa/browse-models/http-check.py"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-17",
+      "map_ids": [
+        "BM-01",
+        "BM-02",
+        "BM-03",
+        "BM-06"
+      ],
+      "owner": "UI / QA",
+      "expected": "No standalone text-search bar in the header; retain the Figma model selector, title, counts and all-version option. Global Search text entry is in the left sidebar.",
+      "actual": "Existing tests/reports are not yet reconciled into full-criterion execution evidence; no new execution claimed.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "NOT RUN"
+    },
+    {
+      "id": "AC-18",
+      "map_ids": [
+        "BM-02"
+      ],
+      "owner": "UI / QA",
+      "expected": "A Global Search acceptance fixture must include an entity outside the default visible cards and verify it can be found. Define the searchable entity types, version scope and matching rules before implementation.",
+      "actual": "Required integration unavailable.",
+      "tests": [
+        "frontend/src/App.test.tsx",
+        "frontend/e2e/browse-models.spec.ts"
+      ],
+      "status": "BLOCKED"
+    }
+  ]
+}
