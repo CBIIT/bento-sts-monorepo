@@ -24,3 +24,7 @@ Start independent components when their design/data contracts are ready. A missi
 Run focused component tests and the applicable lint/typecheck/test/build checks. Verify key interactions and accessibility, then hand real-stack scenarios to QA. Use actual commands from the task's verification plan.
 
 Record changed components, design source, deviations, results, and remaining integration needs using the shared handoff format. Product data must come from the agreed data source, not design example values.
+
+## Mandatory design checks
+
+Follow the [Figma MCP checkpoints and active component map](../../design/README.md#mandatory-spec-driven-design-checkpoints). Before editing, read assigned map IDs and retrieve their source, instance and relevant variants through MCP. Add missing scope rows and explicit expectations before implementation. After editing, render and compare every assigned state, including full-name/short-name bindings, badge/version layout and missing-data behavior. Hand off map IDs, actual comparisons and unresolved mismatches; do not infer design approval from tests or captures.

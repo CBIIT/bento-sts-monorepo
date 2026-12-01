@@ -103,3 +103,7 @@ The coordinator closes a selected work unit only when its acceptance criteria ar
 Update the run table and task plan with evidence links. Final response states completed scope, actual checks, remaining findings/blockers and next work; distinguish selected-slice completion from full-feature completion. Do not stage, commit, publish, or deploy merely because review passes.
 
 On resume, read the run record, inspect current files, and compare them with the tested snapshot. Reuse still-valid artifacts; rerun only affected gates. Do not trust a prior PASS after its inputs have changed. This prompt defines orchestration behavior; automatic invocation and tool execution require a running agent session.
+
+## Design traceability requirement
+
+For spec-driven visual work, enforce the [Figma MCP checkpoints and active component map](../design/README.md#mandatory-spec-driven-design-checkpoints). Intake must resolve source/instance/variant IDs and FE consumers; task packets must include selected map IDs and expected checks. Require per-row functional and visual evidence at handoff, plus all-consumer verification for changed API fields. Reject design-complete claims based only on builds, functional tests or screenshots. Apply this to selected scope without inventing approval for unrelated variants or blocking unrelated backend work.

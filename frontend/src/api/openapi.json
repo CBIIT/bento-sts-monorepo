@@ -258,10 +258,110 @@
         "title": "Model",
         "type": "object"
       },
+      "ModelInfo": {
+        "properties": {
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Full model name from MDB, or a verified server-side fallback; null when unknown.",
+            "title": "Full Name"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "is_latest_version": {
+            "title": "Is Latest Version",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "nanoid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nanoid"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository"
+          },
+          "type": {
+            "const": "Model",
+            "default": "Model",
+            "title": "Type",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "is_latest_version"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
       "ModelWithCounts": {
         "properties": {
           "counts": {
             "$ref": "#/components/schemas/CardCounts"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Full model name from MDB, or a verified server-side fallback; null when unknown.",
+            "title": "Full Name"
           },
           "handle": {
             "anyOf": [
@@ -2321,7 +2421,7 @@
                         "$ref": "#/components/schemas/ModelWithCounts"
                       },
                       {
-                        "$ref": "#/components/schemas/Model"
+                        "$ref": "#/components/schemas/ModelInfo"
                       }
                     ]
                   },

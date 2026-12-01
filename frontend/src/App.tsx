@@ -18,10 +18,10 @@ function ErrorState({ retry }: { retry: () => void }) {
 }
 function ModelCard({ card, returnQuery }: { card: Card; returnQuery: string }) {
   const external = safeExternalUrl(card.external_url);
-  return <article className="model-card" aria-label={`${card.short_name} version ${card.version}`}>
-    <div className="card-heading"><span className="entity-label">MODEL</span><h2>{card.display_name}</h2></div>
-    <div className="version">{card.is_current && <span>current</span>}<span>v{card.version}</span>{card.release_date && <span>{card.release_date}</span>}</div>
-    <p className="model-key">{card.short_name}{external && <> ; <a href={external} target="_blank" rel="noopener noreferrer">Resource Link <img src={asset('external')} alt="opens in a new tab" /></a></>}</p>
+  return <article className={`model-card ${card.is_current ? 'is-current' : 'is-historical'}`} aria-label={`${card.short_name} version ${card.version}`}>
+    <div className="card-heading"><span className="entity-label">MODEL</span><h2>{card.short_name}</h2></div>
+    <div className="version"><div className="version-line">{card.is_current && <span className="current-badge">current</span>}<span>v{card.version}</span></div>{card.release_date && <span>{card.release_date}</span>}</div>
+    <p className="model-key">{card.display_name}{external && <> ; <a href={external} target="_blank" rel="noopener noreferrer">Resource Link <img src={asset('external')} alt="opens in a new tab" /></a></>}</p>
     <div className="card-bottom"><dl className="statistics"><div><dt>Nodes</dt><dd>{card.counts.nodes}</dd></div><div><dt>Properties</dt><dd>{card.counts.properties}</dd></div><div><dt>Relationships</dt><dd>{card.counts.relationships}</dd></div></dl><a className="details-link" href={`#/model/${encodeURIComponent(card.model_id)}/${encodeURIComponent(card.version)}${returnQuery}`}>View Details <span className="details-arrow"><img src={asset('details-arrow')} alt="" /></span></a></div>
   </article>;
 }
@@ -54,27 +54,24 @@ function Browse() {
   const toggleModel = (model: string, enabled: boolean) => {
     const selected = new Set(input.models ?? []);
     if (enabled && selected.size < 2) selected.add(model); else if (!enabled) selected.delete(model);
-    update({ models: [...selected].sort() });
+    update({ models: selected.size ? [...selected].sort() : null, search: '' });
   };
   const options = catalogOptions;
   return <><header className="page-header browse-header">
     <h1>Browse Models</h1>
     <div className="header-controls">
-      <div ref={modelPickerRef} className="model-picker" onKeyDown={(event) => { if (event.key === 'Escape') { setFilterOpen(false); document.getElementById('model-picker-button')?.focus(); } }}>
+      <div ref={modelPickerRef} className={`model-picker ${filterOpen ? 'is-expanded' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape') { setFilterOpen(false); document.getElementById('model-picker-button')?.focus(); } }}>
         <button id="model-picker-button" className="model-picker-button" aria-label="Models" aria-expanded={filterOpen} aria-controls="model-filter" onClick={() => setFilterOpen(!filterOpen)}>
-          <span>{input.models?.length ? input.models.join(', ') : input.models?.length === 0 ? 'No models selected' : 'Select your model(s), up to two maximum'}</span>
-          <img src={asset('select-arrow')} alt="" className={filterOpen ? '' : 'point-down'} />
+          <span>{input.models?.length && !filterOpen ? input.models.join(', ') : 'Select your model(s), up to two maximum'}</span>
+          {(!input.models?.length || filterOpen) && <img src={asset('select-arrow')} alt="" className="point-down" />}
         </button>
-        {filterOpen && <fieldset id="model-filter" className="filter-panel"><legend>Include models</legend>
-          <label htmlFor="model-filter-search">Find models</label><input id="model-filter-search" type="search" placeholder="Search model names" value={input.search ?? ''} onChange={(event) => update({ search: event.target.value })} />
-          <p className="selection-help">Choose up to two models, or show all models.</p>
-          <div className="filter-actions"><button className="text-button" onClick={() => update({ models: null, search: '' })}>Show all models</button><button className="text-button" onClick={() => update({ models: [] })}>Clear model selection</button></div>
-          <div className="filter-options">{options.filter(option => option.short_name.toLowerCase().includes((input.search ?? '').toLowerCase())).map((option) => <label key={option.model_id}><input type="checkbox" checked={input.models?.includes(option.model_id) ?? false} disabled={!!input.models && input.models.length >= 2 && !input.models.includes(option.model_id)} onChange={(event) => toggleModel(option.model_id, event.target.checked)} />{option.short_name}</label>)}</div>
-          <button className="text-button" onClick={() => setFilterOpen(false)}>Done</button>
-        </fieldset>}
+        {!!input.models?.length && !filterOpen && <button className="model-picker-clear" aria-label="Clear model selection" onClick={() => { update({ models: null, search: '' }); document.getElementById('model-picker-button')?.focus(); }}>×</button>}
+        {filterOpen && <div id="model-filter" className="model-picker-options" role="group" aria-label="Select up to two models">
+          {options.map((option) => <button key={option.model_id} type="button" aria-pressed={input.models?.includes(option.model_id) ?? false} disabled={!!input.models && input.models.length >= 2 && !input.models.includes(option.model_id)} onClick={() => toggleModel(option.model_id, !input.models?.includes(option.model_id))}>{option.display_name}</button>)}
+        </div>}
       </div>
       <div className="version-controls"><label className="all-versions"><input type="checkbox" aria-label="Include all versions" checked={input.all} onChange={(event) => update({ all: event.target.checked })} /><span>Include all versions. Default shows current.</span></label>
-        <div className="result-summary" aria-live="polite" aria-atomic="true">{inventoryQuery.data && !query.isError && <><strong>{input.all ? query.data.counts.model_versions : query.data.counts.models}</strong> {input.all ? 'Model versions' : 'Current models'}</>}</div>
+        <div className="result-summary" aria-live="polite" aria-atomic="true">{inventoryQuery.data && !query.isError && <><span><strong>{query.data.counts.models}</strong> {input.all ? 'Models' : 'Current models'}</span>{input.all && <span className="version-count"><strong>{query.data.counts.model_versions}</strong> Model versions</span>}</>}</div>
       </div>
     </div>
     </header>
@@ -90,7 +87,7 @@ function BrowseSidebar({ open, setOpen, browseHref = "#/" }: { open: boolean; se
     <nav id="main-navigation" aria-label="Main navigation"><p className="nav-caption">Explore</p><a className="nav-item active" href={browseHref} aria-current="page"><img src={asset('browse')} alt="" /><span>Browse Models</span></a>
       <span className="nav-item unavailable" aria-disabled="true" title="Search Terms is not available yet"><img src={asset('terms')} alt="" /><span>Search Terms</span></span>
       <span className="nav-item unavailable" aria-disabled="true" title="Compare Models is not available yet"><img src={asset('compare')} alt="" /><span>Compare Models</span></span>
-      <div className="global-search"><span className="nav-item unavailable" aria-disabled="true" title="Global Search is not available yet"><img src={asset('search')} alt="" /><span>Global Search</span></span><button disabled title="Global Search is not available yet">Search all of MDB-STS</button></div>
+      <div className="global-search"><span className="nav-item unavailable" aria-disabled="true" title="Global Search is not available yet"><img src={asset('search')} alt="" /><span>Global Search</span></span><input type="search" aria-label="Global Search" placeholder="Search all of MDB-STS" disabled title="Global Search is not available yet" /></div>
       <p className="usa-sr-only">Search Terms, Compare Models, and Global Search are coming soon.</p>
     </nav>
   </aside>;

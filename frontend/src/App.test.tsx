@@ -29,22 +29,19 @@ it('shows recoverable errors instead of empty success', async () => {
   expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   expect(screen.queryByText('No models to display')).not.toBeInTheDocument();
 });
-it('uses explicit select-none and shows an empty state', async () => {
+it('selects models, preserves the URL, and clears back to all models', async () => {
   mount(); await screen.findByRole('article');
-  await userEvent.click(screen.getByRole('button', { name: /Models/ }));
-  await userEvent.click(screen.getByRole('button', { name: 'Clear model selection' }));
-  expect(await screen.findByRole('heading', { name: 'No models to display' })).toBeInTheDocument();
-});
-
-it('updates model checkbox state immediately and retains it in the URL', async () => {
-  mount(); await screen.findByRole('article');
-  await userEvent.click(screen.getByRole('button', { name: /Models/ }));
-  await userEvent.click(screen.getByRole('checkbox', { name: /^A$/ }));
-  expect(screen.getByRole('checkbox', { name: /^A$/ })).toBeChecked();
+  await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+  expect(within(screen.getByRole('group', { name: 'Select up to two models' })).queryByRole('searchbox')).not.toBeInTheDocument();
+  expect(screen.getByRole('searchbox', { name: 'Global Search' })).toBeDisabled();
+  await userEvent.click(screen.getByRole('button', { name: 'A' }));
+  expect(screen.getByRole('button', { name: 'A' })).toHaveAttribute('aria-pressed', 'true');
   expect(window.location.hash).toContain('model=A');
-  await userEvent.click(screen.getByRole('checkbox', { name: /^A$/ }));
-  expect(screen.getByRole('checkbox', { name: /^A$/ })).not.toBeChecked();
-  expect(window.location.hash).toContain('none=true');
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('button', { name: 'Models' })).toHaveFocus();
+  await userEvent.click(screen.getByRole('button', { name: 'Clear model selection' }));
+  expect(screen.getByText('Select your model(s), up to two maximum')).toBeInTheDocument();
+  expect(window.location.hash).not.toContain('model=A');
 });
 
 it('renders an existing zero-node detail as empty, not a network error', async () => {
@@ -71,11 +68,53 @@ it('limits explicit model selection to two and restores all models', async () =>
   mount();
   await screen.findByRole('article', { name: 'A version 3.0.0' });
   await userEvent.click(screen.getByRole('button', { name: 'Models' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'A' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'B' }));
-  expect(screen.getByRole('checkbox', { name: 'C' })).toBeDisabled();
+  await userEvent.click(screen.getByRole('button', { name: 'A' }));
+  await userEvent.click(screen.getByRole('button', { name: 'B' }));
+  expect(screen.getByRole('button', { name: 'C' })).toBeDisabled();
   expect(screen.getAllByRole('article')).toHaveLength(2);
-  await userEvent.click(screen.getByRole('button', { name: 'Show all models' }));
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(screen.getByRole('button', { name: 'Clear model selection' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Models' }));
   expect(screen.getAllByRole('article')).toHaveLength(3);
-  expect(screen.getByRole('checkbox', { name: 'C' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'C' })).toBeEnabled();
+});
+
+it('shows full model names in the menu and abbreviations after selection', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(Object.entries({ C3DC: 'Childhood Cancer Clinical Data Commons', GDC: 'Genomic Data Commons', ICDC: 'Integrated Canine Data Commons', PSDC: 'Population Science Data Commons' }).map(([name, full_name]) => ({ ...response[0], name, full_name, nanoid: name })))))));
+  mount();
+  await screen.findByRole('article', { name: 'C3DC version 3.0.0' });
+  await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+  for (const name of ['Childhood Cancer Clinical Data Commons', 'Genomic Data Commons', 'Integrated Canine Data Commons', 'Population Science Data Commons']) {
+    expect(screen.getByRole('button', { name })).toBeInTheDocument();
+  }
+  await userEvent.click(screen.getByRole('button', { name: 'Population Science Data Commons' }));
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('button', { name: 'Models' })).toHaveTextContent('PSDC');
+  expect(window.location.hash).toContain('model=PSDC');
+});
+
+it('expands additional verified names and preserves unverified identifiers', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(Object.entries({ 'CCDI-DCC': 'Childhood Cancer Data Initiative Data Coordinating Center', HTAN: 'Human Tumor Atlas Network', SDM: null, TEST: null }).map(([name, full_name]) => ({ ...response[0], name, full_name, nanoid: name })))))));
+  mount();
+  await screen.findByRole('article', { name: 'HTAN version 3.0.0' });
+  await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+  expect(screen.getByRole('button', { name: 'Childhood Cancer Data Initiative Data Coordinating Center' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'SDM' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'TEST' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Human Tumor Atlas Network' }));
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByRole('button', { name: 'Models' })).toHaveTextContent('HTAN');
+});
+
+it('uses full names in cards and keeps model and version counts together', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(response.map(row => ({ ...row, full_name: 'Full Model Name' })))))));
+  mount();
+  const card = await screen.findByRole('article', { name: 'A version 3.0.0' });
+  expect(within(card).getByRole('heading', { name: 'A' })).toBeInTheDocument();
+  expect(within(card).getByText('Full Model Name')).toBeInTheDocument();
+  expect(card).toHaveClass('is-current');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Include all versions' }));
+  expect(await screen.findByRole('article', { name: 'A version 2.0.0' })).toHaveClass('is-historical');
+  expect(document.querySelector('.result-summary')).toHaveTextContent('1 Models');
+  expect(document.querySelector('.result-summary')).toHaveTextContent('2 Model versions');
 });

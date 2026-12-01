@@ -1,0 +1,62 @@
+{
+  "observed_on": "2026-12-01",
+  "figma_modified_at": null,
+  "figma_version": null,
+  "reference": "reference.json",
+  "coverage": "Selected landing-page facts and model selector variants; not a complete file snapshot or FE parity verdict.",
+  "facts": {
+    "221:21108": {
+      "name": "Model Browser - Landing Page - Current Only",
+      "width": 1700,
+      "height": 1015
+    },
+    "221:21125": {
+      "width": 247,
+      "background": "#93b8de",
+      "navigation": [
+        "Browse Models",
+        "Search Terms",
+        "Compare Models",
+        "Global Search"
+      ],
+      "search_label": "Search all of MDB-STS"
+    },
+    "221:21740": {
+      "title": "Browse Models",
+      "background": "#dfeff7",
+      "standalone_text_search": false,
+      "version_label": "Include all versions. Default shows current."
+    },
+    "447:9767": {
+      "name": "Frame 427319745",
+      "variants": {
+        "default": "447:9766",
+        "expanded": "447:9768",
+        "selected": "459:10465"
+      },
+      "label": "Select your model(s), up to two maximum",
+      "width": 724,
+      "control_height": 50,
+      "font": "Inter",
+      "font_size": 18,
+      "border": "#4862cc",
+      "radius": 5,
+      "expanded_row_height": 45,
+      "expanded_divider": "#6f88ee",
+      "selected_control": "Abbreviations separated by comma; close icon",
+      "extra_search_checkbox_or_action_buttons": false,
+      "expanded_label_format": "Full model names; selected collapsed values remain abbreviations"
+    }
+  },
+  "implementation_files": [
+    "frontend/src/App.tsx",
+    "frontend/src/styles.css"
+  ],
+  "ignore": [
+    "Temporary asset URLs",
+    "Generated code formatting",
+    "Canvas position",
+    "Example model names, counts and selected values"
+  ],
+  "coverage_note": "Expanded label format added on 2026-12-01 after correcting an omitted baseline fact; this is not evidence of a Figma design change."
+}

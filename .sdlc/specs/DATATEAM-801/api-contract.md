@@ -8,13 +8,13 @@ Extend `GET /v2/models/` with `include_counts: boolean = false`. Keep the existi
 
 | Request | Required behavior |
 | --- | --- |
-| `/v2/models/` | Existing response and behavior unchanged; no `counts` field and no aggregate-query cost |
+| `/v2/models/` | Existing fields plus nullable `full_name`; no `counts` field and no aggregate-query cost |
 | `/v2/models/?include_counts=false` | Same behavior as the default request |
 | `/v2/models/?include_counts=true` | Existing model records with a required `counts` object on every returned item |
 | Existing `skip` and `limit` | Preserve existing validation, ordering and paging semantics in both modes; do not import the model-cards page-size rules |
 | `/v2/models/count` | Preserve count of model records, including versions; do not redefine as distinct names |
 
-The default response must not gain `counts: null`, an envelope, or renamed fields. Choose response models/serialization that enforce this and represent both modes accurately in OpenAPI. Do not alter the shared Model schema in a way that changes other endpoints.
+The default response must not gain `counts: null`, an envelope, or renamed fields. Choose response models/serialization that enforce this and represent both modes accurately in OpenAPI. Use a dedicated ModelInfo response for this list; keep the shared Model schema unchanged.
 
 Example opt-in item (existing optional fields omitted here only for readability):
 
@@ -137,3 +137,15 @@ The observed graph uses `(relationship)-[:has_src]->(node)`, `(relationship)-[:h
 | `Model` response schema | name, handle, version, repository, latest flag, nanoid | No explicit display name, release date, or card statistics |
 
 Evidence: [models router](../../../backend/src/bento_sts/routers/models.py), [model router](../../../backend/src/bento_sts/routers/model.py), [DTOs](../../../backend/src/bento_sts/pymodels.py), and [version comparator](../../../backend/src/bento_sts/utility/version_utils.py).
+
+## Full model names — 2026-12-01
+
+Both `/v2/models/` modes return `full_name: string | null` through ModelInfo.
+Existing `name`, `handle`, version, ordering, paging and identity remain unchanged.
+MCP inspected 228 model records: none has full_name, long_name, description or desc;
+model nodes have no adjacent metadata. BE therefore prefers a stored nonblank
+`full_name` and otherwise uses verified server-side names in `model_names.py`.
+Unknown names return null, never an invented expansion. See the dated
+[provenance](../../design/2026-12-01/model-labels.md).
+FE consumes full_name for expanded selector labels and uses name only as fallback
+and for selected abbreviations/URL identity. No FE name registry remains.

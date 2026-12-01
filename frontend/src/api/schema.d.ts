@@ -560,9 +560,40 @@ export interface components {
             /** Version */
             version?: string | null;
         };
+        /** ModelInfo */
+        ModelInfo: {
+            /**
+             * Full Name
+             * @description Full model name from MDB, or a verified server-side fallback; null when unknown.
+             */
+            full_name?: string | null;
+            /** Handle */
+            handle?: string | null;
+            /** Is Latest Version */
+            is_latest_version: boolean;
+            /** Name */
+            name?: string | null;
+            /** Nanoid */
+            nanoid?: string | null;
+            /** Repository */
+            repository?: string | null;
+            /**
+             * Type
+             * @default Model
+             * @constant
+             */
+            type: "Model";
+            /** Version */
+            version?: string | null;
+        };
         /** ModelWithCounts */
         ModelWithCounts: {
             counts: components["schemas"]["CardCounts"];
+            /**
+             * Full Name
+             * @description Full model name from MDB, or a verified server-side fallback; null when unknown.
+             */
+            full_name?: string | null;
             /** Handle */
             handle?: string | null;
             /** Is Latest Version */
@@ -1512,7 +1543,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": (components["schemas"]["ModelWithCounts"] | components["schemas"]["Model"])[];
+                    "application/json": (components["schemas"]["ModelWithCounts"] | components["schemas"]["ModelInfo"])[];
                 };
             };
             /** @description Not found. */

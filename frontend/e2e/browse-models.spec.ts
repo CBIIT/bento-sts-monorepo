@@ -47,25 +47,20 @@ test('current models, fixture statistics, all versions, and revert', async ({ pa
   await expect(card.locator('dl dd')).toHaveText(['2', '3', '1']);
   await allVersions(page).check();
   await expectCards(page, allNames);
-  await expect(page.locator('.result-summary')).toHaveText('5 Model versions');
+  await expect(page.locator('.result-summary')).toHaveText('2 Models5 Model versions');
   await allVersions(page).uncheck();
   await expectCards(page, currentNames);
   await expect(page.locator('.result-summary')).toHaveText('2 Current models');
 });
 
-test('model inclusion, select none, and restore', async ({ page }) => {
+test('model inclusion and restore', async ({ page }) => {
   await expectCards(page, currentNames);
   await allVersions(page).check();
   await openModels(page);
-  await page.getByRole('checkbox', { name: 'A', exact: true }).check();
+  await page.getByRole('button', { name: 'A', exact: true }).click();
   await expectCards(page, allNames.slice(0, 3));
-  await expect(page.locator('.result-summary')).toHaveText('3 Model versions');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Clear model selection' }).click();
-  await expect(page.getByRole('heading', { name: 'No models to display' })).toBeVisible();
-  await expect(cards(page)).toHaveCount(0);
-  await expect(page.locator('.result-summary')).toHaveText('0 Model versions');
-  await expect(page.getByRole('alert')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show all models' }).click();
   await expectCards(page, allNames);
 });
 
@@ -105,9 +100,9 @@ test('rapid changes resolve to the final selection with real requests', async ({
   await allVersions(page).uncheck();
   await allVersions(page).check();
   await openModels(page);
-  await page.getByRole('checkbox', { name: 'A', exact: true }).check();
+  await page.getByRole('button', { name: 'A', exact: true }).click();
   await expectCards(page, allNames.slice(0, 3));
-  await expect(page.locator('.result-summary')).toHaveText('3 Model versions');
+  await expect(page.locator('.result-summary')).toHaveText('1 Models3 Model versions');
 });
 
 test('fault injection: HTTP 503 is an error, then retry uses the real API', async ({ page }) => {
@@ -157,8 +152,8 @@ test('browse URL restores filters, version mode, sorting, and declared unavailab
   await expectCards(page, currentNames);
   await allVersions(page).check();
   await openModels(page);
-  await page.getByRole('checkbox', { name: 'A', exact: true }).check();
-  await page.getByRole('button', { name: 'Done', exact: true }).click();
+  await page.getByRole('button', { name: 'A', exact: true }).click();
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Release Version', exact: true }).click();
   await expectCards(page, ['A version 1.0.0', 'A version 2.0.0', 'A version 3.0.0']);
   await page.reload();

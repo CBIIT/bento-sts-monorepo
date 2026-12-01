@@ -1,6 +1,6 @@
 # MDB frontend
 
-React/TypeScript SPA for Browse Models, backed by the existing FastAPI STS API. The visual reference is the dated [MDB design snapshot](../.sdlc/design/2026-11-12/design.md), particularly `model-browser-dark-mode.svg`. Styles use the official USWDS CSS package and a scoped dark MDB theme. USWDS fonts/assets are bundled locally; no CDN is required.
+React/TypeScript SPA for Browse Models, backed by the existing FastAPI STS API. The visual reference is the dated [MDB design snapshot](../.sdlc/design/2026-11-12/design.md), with the original frames available through Figma MCP. Styles use the official USWDS CSS package and a scoped dark MDB theme. USWDS fonts/assets are bundled locally; no CDN is required.
 
 ## Local development
 
@@ -59,7 +59,7 @@ The public [USWDS developer documentation](https://designsystem.digital.gov/docu
 
 ## Scoped design QA
 
-The E2E suite includes `e2e/design-review.spec.ts`, which captures Browse Models at desktop/tablet/mobile widths with its original Figma SVG attached, checks overflow, and exercises the existing detail destination. Passing this test confirms evidence capture, not design approval. QA compares the applicable layout, typography, colors, spacing, and controls separately. The 2026-11-30 entity-detail update adds linked detail views, a directed relationship graph, and browser PDF printing. See the [verification plan](../.sdlc/tasks/DATATEAM-801/verification-plan.md).
+The E2E suite includes `e2e/design-review.spec.ts`, which captures Browse Models at desktop/tablet/mobile widths with its Figma reference URL attached, checks overflow, and exercises the existing detail destination. Passing this test confirms evidence capture, not design approval. QA compares the applicable layout, typography, colors, spacing, and controls separately. The 2026-11-30 entity-detail update adds linked detail views, a directed relationship graph, and browser PDF printing. See the [verification plan](../.sdlc/tasks/DATATEAM-801/verification-plan.md).
 
 ## Choose the API with .env
 

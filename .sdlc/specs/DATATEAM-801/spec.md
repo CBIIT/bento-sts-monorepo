@@ -1,17 +1,19 @@
 # DATATEAM-801 Browse Models specification
 
-Status: draft. Updated 2026-11-17.
+Status: updated requirement baseline, 2026-12-01. Product implementation is not part of this documentation update.
 
 ## Purpose and sources
 
 An end user opening MDB should be able to browse available data models, identify models of interest, and reach search and comparison functions.
+
+Requirement text supplied directly by the user on 2026-12-01 is the source for this revision; linked related tickets were not refreshed in this turn.
 
 Primary source: [DATATEAM-801](https://tracker.nci.nih.gov/browse/DATATEAM-801), “End User views an information-rich landing page.” Related requirements:
 
 - [DATATEAM-802](https://tracker.nci.nih.gov/browse/DATATEAM-802): card listing, default ordering, and version-specific detail navigation.
 - [DATATEAM-803](https://tracker.nci.nih.gov/browse/DATATEAM-803): reversible sorting, model selection, and inclusion of older versions.
 - [DATATEAM-804](https://tracker.nci.nih.gov/browse/DATATEAM-804): subordinate sidebar Global Search and Bento-native reuse.
-- [Design intake](../../design/2026-11-12/design.md): source nodes, observed content, and unresolved design differences.
+- [Current Figma reference](../../design/2026-12-01/design.md): node `221:21108`, inspected through MCP on 2026-12-01.
 
 Jira owns product intent. Figma owns the visual reference. This spec records their reconciliation; it must not silently choose one when they disagree. Refresh mutable sources before implementation.
 
@@ -40,14 +42,14 @@ Issue references identify requirement sources, not execution order. A task can u
 | AC-04 | Including older versions shows eligible model/version cards and the secondary model/version count; returning to current-only mode hides the secondary count. | 801, 803 |
 | AC-05 | The default ordering is short model name ascending, then version descending. | 802, 803 |
 | AC-06 | Model inclusion/exclusion and supported sort selections are reversible and update results consistently. | 803 dependency |
-| AC-07 | A compact Global Search entry is available in the left navigation and connects to the agreed search behavior. | 801, 804 dependency |
-| AC-08 | Search Terms and Compare Models navigation reaches agreed destinations. | 801 dependency |
+| AC-07 | The left vertical sidebar contains a Global Search text entry box ("Search all of MDB-STS") that searches model entities beyond the default displayed model cards. A card-name filter is not a substitute. | 801, 804 dependency |
+| AC-08 | Search Terms and Compare Models navigation opens their actual agreed views. Coming-soon labels do not satisfy this criterion. | 801 dependency |
 | AC-09 | Cards show the agreed descriptors; View Details preserves the selected model and version. | 802 and card/detail story dependencies |
 | AC-10 | Loading, empty, and error states are distinguishable; failures are not rendered as zero models. | Proposed quality criterion |
 | AC-11 | Controls have accessible names, keyboard operation, visible focus, and understandable state/error announcements. | User-selected accessibility direction; detailed checks in verification plan |
 | AC-12 | Existing STS endpoint behavior remains compatible. | Brownfield implementation constraint |
 
-The proposed count interpretation is the complete filtered result before pagination, not just cards on the current page. Confirm D-03 before treating this as settled product behavior.
+The retained planning count interpretation is the complete filtered result before pagination, not just cards on the current page. Confirm D-03 before treating this as settled product behavior.
 
 ## Deterministic acceptance examples
 
@@ -70,10 +72,10 @@ Additional datasets cover versions 1.9 and 1.10, missing metadata, empty matches
 | D-02 | Current-version rule, missing/multiple flags, null or non-semver versions | Existing latest route prefers marked records then falls back to version ordering; validate whether this matches product intent and real data. | Product + backend |
 | D-03 | Counts relative to filters and pagination | Count distinct models and model/version combinations across all filtered results before paging. Confirm wording with product owner. | Product |
 | D-04 | Card statistic definitions | Count model-version entities with explicit distinctness; determine relationship representation and shared-property treatment. | Data owner |
-| D-05 | Large top search field versus sidebar Global Search | 804 specifies a compact sidebar entry; the earlier visual inspection showed a large top field; recheck against the selected section. Determine whether it is a separate model filter or superseded design. | Product/design |
+| D-05 | Resolved placement, 2026-12-01 | Figma MCP header/sidebar context confirms no header text search; retain the header model selector and sidebar Global Search input. See the current design reference. | Verified design observation |
 | D-06 | Navigation/search/detail dependency boundaries | Identify actual destination routes and owning stories, plus the Bento-native search capability to reuse. | Product + architecture |
 | D-07 | Frontend source recovery or new initialization | No tracked FE source/package manifest in this checkout. Confirm branch/source before proposing initialization paths. | Repository owner |
-| D-08 | Design and NCIDS/USWDS mapping | Acquire SVG/node context and confirm component variants, typography, responsive behavior, and sorting/filter affordances. | Design/UI |
+| D-08 | Design and NCIDS/USWDS mapping | Read current Figma MCP node context and confirm component variants, typography, responsive behavior, and sorting/filter affordances. | Design/UI |
 | D-09 | Freshness, volume, and paging limits | Establish data size, cache refresh expectations, response budget, and bounded page-size limits. | Backend + operations |
 
 Resolve only decisions needed by the selected task row. Independent rows can proceed within the requested mode. Record decisions here with rationale and source/date.
@@ -86,12 +88,39 @@ Complete individual task rows against their criteria and applicable checks. Comp
 
 ## Approved existing API migration
 
-The user requested revising the requirement to reuse existing backend APIs. Extend `/v2/models/` using `include_counts=true` for model/version node/property/relationship counts. Preserve the default response, ordering, paging, count meaning and legacy errors. Keep existing detail routes. Do not introduce another public endpoint for this feature.
+The user requested revising the requirement to reuse existing backend APIs. Extend `/v2/models/` using `include_counts=true` for model/version node/property/relationship counts. Preserve the default response, ordering, paging, count meaning and legacy errors. Keep existing detail routes. Do not introduce another public endpoint for the model-card listing. This restriction does not settle the separate Global Search API contract.
 
-The frontend owns current-version selection, search, model filters, sorting, distinct totals and UI pagination over the full inventory. Preserve all previously approved behavior and data policies. Remove `/v2/model-cards` only after consumer migration and compatibility/E2E verification. The running implementation has not yet been migrated.
+The frontend owns current-version selection, model-card filtering, sorting, distinct totals and UI pagination over the full model inventory. Global Search has separate entity-search semantics and must not be implemented as an inventory-only name filter. Preserve all previously approved behavior and data policies. Remove `/v2/model-cards` only after consumer migration and compatibility/E2E verification. The running implementation has not yet been migrated.
 
 | ID | Additional acceptance criterion |
 | --- | --- |
 | AC-14 | Default `/v2/models/` consumers receive the unchanged contract; opting in adds accurate model/version statistics without per-model query fan-out. |
-| AC-15 | Client derivation over the full inventory preserves current selection, search/filter/sort, totals, paging and URL/detail behavior. |
+| AC-15 | Client derivation over the full inventory preserves current selection, model filtering/sorting, totals, paging and URL/detail behavior. It does not require retaining a standalone header search input. |
 | AC-16 | Audit and migrate consumers before removing `/v2/model-cards`; publish regenerated types and fresh compatibility, integration and browser evidence. |
+
+## Updated landing-page baseline (2026-12-01)
+
+This revision supersedes the earlier temporary acceptance of coming-soon entries
+for Global Search, Search Terms and Compare Models as a completed landing page.
+Implementation of those integrations remains open until tested; unrelated card
+work can proceed without ticket-number sequencing.
+
+| ID | Additional acceptance criterion |
+| --- | --- |
+| AC-17 | No standalone text-search bar in the header; retain the Figma model selector, title, counts and all-version option. Global Search text entry is in the left sidebar. |
+| AC-18 | A Global Search acceptance fixture must include an entity outside the default visible cards and verify it can be found. Define the searchable entity types, version scope and matching rules before implementation. |
+
+Primary count means distinct represented models; secondary count means represented
+model/version combinations and is shown only when non-current versions are included
+by the user's selected mode. Keep both counts synchronized with the filtered list.
+The initial listing includes one current card for every model, not only two models.
+
+The design selector says "up to two maximum". Record this as a DATATEAM-803
+reconciliation item; it is not authority to cap the default card listing. Supported
+sort annotations and exact card descriptors remain governed by their detailed
+requirements. No graph, PDF export or expanded entity-detail suite is added here.
+
+Previously agreed data policies remain: include TEST models; choose the highest
+marked version or highest available if none is marked; count stored entities per
+model/version; do not invent release dates. The earlier Global Search Cypher/API
+examples were proposals, not an approved or implemented search contract.

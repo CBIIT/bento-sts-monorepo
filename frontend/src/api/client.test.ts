@@ -67,3 +67,14 @@ describe('inventory transport and detail', () => {
     await expect(getModelDetail('A','1.0.0')).rejects.toThrow('404');
   });
 });
+
+it('uses server full_name for options without changing identity and falls back on null', () => {
+  const rows = [
+    { ...record('CUSTOM', '1.0.0', true), full_name: 'Server Provided Custom Name' },
+    { ...record('UNKNOWN', '1.0.0', true), full_name: null },
+  ];
+  expect(deriveCatalog(rows, initialInput).available_models).toEqual([
+    { model_id: 'CUSTOM', short_name: 'CUSTOM', display_name: 'Server Provided Custom Name' },
+    { model_id: 'UNKNOWN', short_name: 'UNKNOWN', display_name: 'UNKNOWN' },
+  ]);
+});

@@ -30,7 +30,7 @@ def context():
 
 def test_default_exact_legacy_shape_and_no_aggregation(context):
     c,r=context
-    expected=[dict(type='Model',handle=None,version=v,nanoid='A-'+v,name='A',repository=None,is_latest_version=v=='2.0.0') for v in ['1.0.0','2.0.0']]
+    expected=[dict(type='Model',handle=None,version=v,nanoid='A-'+v,name='A',full_name=None,repository=None,is_latest_version=v=='2.0.0') for v in ['1.0.0','2.0.0']]
     assert c.get('/v2/models/').json()==expected
     assert c.get('/v2/models/?include_counts=false').json()==expected
     assert CATALOG_QUERY not in r.calls
@@ -80,3 +80,21 @@ def test_retired_route_and_generated_contract(context):
     assert c.get('/v2/model-cards').status_code==404
     assert 'ModelWithCounts' in schema['components']['schemas']
     assert 'counts' not in schema['components']['schemas']['Model']['properties']
+
+@pytest.mark.parametrize('suffix', ['', '?include_counts=true'])
+def test_full_name_stored_fallback_and_unknown(context, suffix):
+    c, r = context
+    r.models = [
+        dict(name='GDC', version='1', nanoid='g', is_latest_version=True),
+        dict(name='C3DC', version='1', nanoid='c', is_latest_version=True, full_name='Stored authoritative name'),
+        dict(name='SDM', version='1', nanoid='s', is_latest_version=True),
+        dict(name='UNKNOWN', version='1', nanoid='u', is_latest_version=True),
+    ]
+    response = c.get('/v2/models/' + suffix)
+    assert response.status_code == 200
+    rows = {row['name']: row for row in response.json()}
+    assert rows['GDC']['full_name'] == 'Genomic Data Commons'
+    assert rows['C3DC']['full_name'] == 'Stored authoritative name'
+    assert rows['SDM']['full_name'] == 'CRDC Submission Model'
+    assert rows['UNKNOWN']['full_name'] is None
+    assert ('counts' in rows['GDC']) == bool(suffix)

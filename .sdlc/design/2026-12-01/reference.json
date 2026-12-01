@@ -1,0 +1,23 @@
+{
+  "source": "User-provided updated DATATEAM-801 requirement",
+  "checked_at": "2026-12-01",
+  "file_key": "GRMUjXZMnGKCopFpyVbrLv",
+  "node_id": "221:21108",
+  "node_name": "Model Browser - Landing Page - Current Only",
+  "design_url": "https://www.figma.com/design/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=221-21108",
+  "prototype_url": "https://www.figma.com/proto/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=221-21108&starting-point-node-id=221%3A21108&page-id=0%3A1",
+  "figma_version": null,
+  "inspection": "Figma MCP metadata and header/sidebar design context with inline renders; no local visual exports",
+  "nodes": {
+    "sidebar": "221:21125",
+    "header": "221:21740",
+    "model_selector": "447:9789",
+    "version_toggle_and_count": "439:9586",
+    "model_selector_component": "447:9767",
+    "model_selector_default": "447:9766",
+    "model_selector_expanded": "447:9768",
+    "model_selector_selected": "459:10465"
+  },
+  "prototype_interactions_verified": false,
+  "baseline": "baseline.json"
+}

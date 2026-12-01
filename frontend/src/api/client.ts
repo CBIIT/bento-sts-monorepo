@@ -1,7 +1,7 @@
 import type { components } from './schema';
 export type Inventory = components['schemas']['ModelWithCounts'][];
 export type Card = { model_id: string; version_id: string; short_name: string; display_name: string; version: string; is_current: boolean; release_date: null; external_url?: string; counts: Inventory[number]['counts'] };
-export type Catalog = { items: Card[]; counts: { models: number; model_versions: number }; page: { skip: number; limit: number; total: number }; available_models: { model_id: string; short_name: string }[] };
+export type Catalog = { items: Card[]; counts: { models: number; model_versions: number }; page: { skip: number; limit: number; total: number }; available_models: { model_id: string; short_name: string; display_name: string }[] };
 export type CatalogInput = { search?: string; all: boolean; models: string[] | null; sort: 'short_name' | 'version'; direction: 'asc' | 'desc'; skip: number; limit: number };
 export const initialInput: CatalogInput = { all: false, models: null, sort: 'short_name', direction: 'asc', skip: 0, limit: 50 };
 export const inventoryUrl = '/api/v2/models/?include_counts=true';
@@ -66,7 +66,7 @@ export function deriveCatalog(inventory: Inventory, input: CatalogInput): Catalo
     const selected = [...candidates].sort((a, b) => compareVersions(a.version!, b.version!) || lexical(a.nanoid!, b.nanoid!)).at(-1)!;
     current.add(selected.nanoid!);
   }
-  const options = [...grouped.keys()].sort(names).map(name => ({ model_id: name, short_name: name }));
+  const options = [...grouped.keys()].sort(names).map(name => ({ model_id: name, short_name: name, display_name: grouped.get(name)!.find(model => current.has(model.nanoid!))?.full_name?.trim() || name }));
   const selected = applyModelSearch(input, options).models;
   const eligible = inventory.filter(m => (selected === null || selected.includes(m.name!)) && (input.all || current.has(m.nanoid!)));
   const direction = input.direction === 'asc' ? 1 : -1;
@@ -74,7 +74,7 @@ export function deriveCatalog(inventory: Inventory, input: CatalogInput): Catalo
     ? compareVersions(a.version!, b.version!) * direction || names(a.name!, b.name!) || lexical(a.nanoid!, b.nanoid!)
     : names(a.name!, b.name!) * direction || -compareVersions(a.version!, b.version!) || -lexical(a.nanoid!, b.nanoid!));
   return {
-    items: eligible.slice(input.skip, input.skip + input.limit).map(m => ({ model_id: m.name!, version_id: m.nanoid!, short_name: m.name!, display_name: m.name!, version: m.version!, is_current: current.has(m.nanoid!), release_date: null, external_url: safeExternalUrl(m.repository), counts: m.counts })),
+    items: eligible.slice(input.skip, input.skip + input.limit).map(m => ({ model_id: m.name!, version_id: m.nanoid!, short_name: m.name!, display_name: m.full_name?.trim() || m.name!, version: m.version!, is_current: current.has(m.nanoid!), release_date: null, external_url: safeExternalUrl(m.repository), counts: m.counts })),
     counts: { models: new Set(eligible.map(m => m.name)).size, model_versions: eligible.length },
     page: { skip: input.skip, limit: input.limit, total: eligible.length }, available_models: options,
   };

@@ -76,3 +76,7 @@ Record evidence when work occurs. Avoid empty result reports and repeated workfl
 ## Review and remediation
 
 Use an independent context for implementation review. Route code defects to the implementing role, interface disagreement to the contract owner, and requirement/design questions to the relevant owner. Recheck the changed behavior and any affected regression boundary after a fix. Close the selected task when its criteria and applicable gates are satisfied; report remaining feature work separately.
+
+## Required design traceability
+
+For visual work, apply the [Figma MCP checkpoints and active component map](../design/README.md#mandatory-spec-driven-design-checkpoints) at spec/readiness, implementation, verification and review. Include map IDs in selected task rows. Read exact source/instance/variant context through MCP before editing and record per-row expected/actual functional and visual results afterward. API changes require all mapped consumer checks. Missing mapping blocks only the affected slice; unverified visual coverage cannot pass completion.

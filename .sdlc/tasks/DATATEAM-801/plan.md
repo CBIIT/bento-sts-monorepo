@@ -11,7 +11,7 @@ Objective: define and deliver the Browse Models landing page using the existing 
 | Spec | [Browse Models specification](../../specs/DATATEAM-801/spec.md) |
 | Contract | [Model cards API proposal](../../specs/DATATEAM-801/api-contract.md) |
 | Architecture | [Shared architecture](../../context/architecture.md) |
-| Design | [Design intake](../../design/2026-11-12/design.md) |
+| Design | [Current Figma reference](../../design/2026-12-01/design.md) |
 | Scope | [File manifest](file-manifest.md) |
 | Checks | [Verification plan](verification-plan.md) |
 | Baseline | [Observed baseline](../../verification/DATATEAM-801/baseline.md) |
@@ -49,7 +49,7 @@ These files add Browse Models details to reusable role prompts:
 
 Issue references in the spec identify requirement sources. They do not impose ticket execution order or require another issue to be closed before this work can run.
 
-## Current selection Existing API migration
+## Previous selection: existing API migration
 
 Scope authority: user request on 2026-11-17 to revise the requirement. This document update does not authorize starting code changes in this turn. Previous task statuses describe the prior model-cards implementation, not completion of this migration.
 
@@ -63,3 +63,20 @@ Scope authority: user request on 2026-11-17 to revise the requirement. This docu
 | Revalidate and review | QA/Critic | Compatibility, real DB/HTTP, browser flows and independent review | Not run |
 
 No new graph, PDF, term search or comparison work is introduced by this migration.
+
+## Current selection: requirement refresh (2026-12-01)
+
+Documentation only. Requirement source: updated text supplied by the user.
+Figma source: file GRMUjXZMnGKCopFpyVbrLv, node221:21108; header/sidebar inspected
+through MCP. No product code, API, database or running service changes in this task.
+
+| Work | Required output | Status |
+| --- | --- | --- |
+| Reconcile search placement | Header selector; Global Search input only in sidebar | Documented from MCP design context |
+| Preserve counts and current/all behavior | Distinct models and optional model/version totals | Updated acceptance baseline |
+| Specify Global Search integration | Entity/version scope, query semantics, result contract and destination | Open; earlier query example remains a proposal |
+| Define other navigation destinations | Working Search Terms and Compare Models routes | Open; coming-soon labels insufficient |
+| Reconcile DATATEAM-803 controls | Two-model selector meaning and supported sort/filter details | Open; default listing still contains all models |
+| Implement and verify | Source baseline, focused tests, real API/DB/browser and design checks | Not run for this revision |
+
+Select implementation rows by available contracts rather than ticket closure order.

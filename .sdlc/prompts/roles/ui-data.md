@@ -24,3 +24,7 @@ Do not alter API behavior or page composition to resolve an interface disagreeme
 Use focused tests for request construction, parameter changes, state transitions, stale responses, and failures. Verify type generation and consumer typechecking. Run affected frontend checks from the task's verified package commands.
 
 Publish hook/state signatures, supported transitions, errors, schema identity, and actual results to the UI consumer using the shared handoff format. Live API and browser evidence are separate checks.
+
+## Mapped consumer impact
+
+Read the [active design component map](../../design/README.md#mandatory-spec-driven-design-checkpoints) for presentation-facing API changes. Trace changed fields through all mapped consumers, not only the initiating control (full_name affects selector options and model-card descriptions). Verify contract-to-view bindings and report missing data explicitly. Coordinate visual verification with UI/QA; typechecking does not prove design compliance.

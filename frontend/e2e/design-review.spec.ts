@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import path from 'node:path';
 
 const reference = 'https://www.figma.com/design/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=221-21108';
 
@@ -44,7 +43,7 @@ test('model detail uses the scoped design and real selected-version data', async
   const catalog = await response.json();
   const card = catalog.find((item: { name: string; version: string }) => item.name === model && item.version === version);
   expect(card, 'Selected version must exist in the test catalog').toBeTruthy();
-  await testInfo.attach('Shared model detail design reference', { path: path.resolve('../.sdlc/design/2026-11-12/components/1-entity-view-model-relationships.svg'), contentType: 'image/svg+xml' });
+  await testInfo.attach('Shared model detail design reference', { body: Buffer.from('https://www.figma.com/design/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=200-5008'), contentType: 'text/plain' });
   await page.goto(`/#/model/${encodeURIComponent(model)}/${encodeURIComponent(version)}`);
   const header = page.getByRole('main').locator('header');
   await expect(header.getByText('Entity View:', { exact: false })).toBeVisible();

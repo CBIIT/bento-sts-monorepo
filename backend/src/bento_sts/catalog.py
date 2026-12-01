@@ -1,13 +1,23 @@
 """Optional model inventory counts from a single database snapshot."""
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from .pymodels import Model
+from .model_names import MODEL_FULL_NAMES
 
 class CardCounts(BaseModel):
     nodes: int = Field(ge=0)
     properties: int = Field(ge=0)
     relationships: int = Field(ge=0)
 
-class ModelWithCounts(Model):
+class ModelInfo(Model):
+    full_name: str | None = Field(default=None, description="Full model name from MDB, or a verified server-side fallback; null when unknown.")
+
+    @model_validator(mode='after')
+    def resolve_full_name(self):
+        self.full_name = (self.full_name or '').strip() or MODEL_FULL_NAMES.get(self.name)
+        return self
+
+
+class ModelWithCounts(ModelInfo):
     counts: CardCounts
 
 class CatalogDataError(ValueError):
