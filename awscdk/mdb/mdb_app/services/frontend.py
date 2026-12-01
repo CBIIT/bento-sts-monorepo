@@ -76,7 +76,7 @@ class frontendService:
         port_mappings=[ecs.PortMapping(container_port=config.getint(service, 'port'), name=service)],
         entry_point=entry_point,
         environment=environment,
-        secrets=secrets,
+        #secrets=secrets,
         logging=ecs.LogDrivers.aws_logs(
             stream_prefix="{}-{}".format(self.namingPrefix, service),
             log_group=log_group,
