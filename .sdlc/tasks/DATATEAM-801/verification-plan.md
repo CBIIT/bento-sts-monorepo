@@ -113,3 +113,32 @@ not executed by this documentation update. Use the current [Figma reference](../
 | Model selection | Test the two-model selection constraint only after its filtering/comparison meaning is reconciled with DATATEAM-803 |
 
 Do not treat the prototype URL as proof that destinations or search semantics were verified.
+
+## Automated traceability and completion checks
+
+Run from the repository root:
+
+```sh
+python -m unittest discover -s qa/design-traceability -p 'test_*.py'
+python qa/design-traceability/check.py
+python qa/design-traceability/check.py --require-complete
+```
+
+The index is `.sdlc/design/2026-12-01/verification-status.json`. It links every
+active map row and all 17 local spec acceptance criteria to task assignments,
+consumers/check destinations and recorded results. Missing rows, invalid paths,
+changed requirement content, stale evidence hashes and partial evidence promoted
+to full PASS fail integrity validation. Update the index after actual verification;
+do not alter historical reports to manufacture a pass.
+
+The separate `design-completion` CI job additionally requires all indexed criteria
+and both functional/visual statuses for all six map rows to pass, with independent
+review on the same source snapshot. It intentionally fails while required work is
+BLOCKED or NOT RUN. This full-feature signal does not prevent unrelated slices
+from progressing. Integrity success alone is not feature or design completion.
+
+CI checks evidence structure and freshness; it cannot perform Figma comparison
+or prove reviewer independence. Reviewers still inspect actual comparisons and
+execution results. Configure repository branch protection separately if this
+status must block merges; adding a workflow alone does not change remote rules.
+Existing evidence files referenced by the index must be included when publishing.

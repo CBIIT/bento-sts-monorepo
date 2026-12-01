@@ -37,3 +37,8 @@ counts, version strings or dates as production requirements. Same-context review
 is a self-check; it cannot satisfy an independent-review requirement.
 
 Scoped correction evidence: [2026-12-01 card verification](../../verification/DATATEAM-801/evidence/20261201-design-card-correction/design-verification.md). This does not close remaining rows or independent review.
+
+Machine-readable whole-row and acceptance status:
+[verification-status.json](verification-status.json). CI checks its IDs against
+this table and the spec, task assignments, evidence paths and source hashes.
+Scoped historical self-checks remain partial; none imply a whole-row PASS.

@@ -21,3 +21,16 @@ Product files are READ ONLY for the current requirements-only request. The follo
 | Critic | WRITE review evidence only | No product/test edits during independent review |
 
 Preserve unrelated tracked/untracked work. The new implementation run must record baseline hashes and exact file ownership before editing.
+
+## Design traceability enforcement scope (2026-12-01)
+
+This request authorizes governance and CI changes, not product implementation.
+
+| Action | Paths | Purpose |
+| --- | --- | --- |
+| CREATE | `qa/design-traceability/check.py`, `qa/design-traceability/test_check.py` | Validate evidence integrity and completion failure modes |
+| CREATE | `.github/workflows/design-traceability.yml` | Separate evidence-integrity and design-completion jobs |
+| CREATE | `.sdlc/design/2026-12-01/verification-status.json` | Six design rows, all 17 acceptance criteria, task/test assignments and existing evidence references |
+| MODIFY | `.sdlc/design/README.md`, `.sdlc/design/2026-12-01/component-map.md` | Document automated checks and evidence index |
+| MODIFY | `.sdlc/tasks/DATATEAM-801/plan.md`, `verification-plan.md`, `file-manifest.md` | Assign map IDs and verification commands |
+| READ | Product source, existing QA artifacts, saved Figma baseline | Audit provenance without changing historical results |
