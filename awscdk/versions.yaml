@@ -1,0 +1,11 @@
+Notes: Service Versions
+project: mdb
+services:
+  frontend:
+    version: main.43
+  api:
+    version: main.43
+  fast_api:
+    version: 2.5.0.27
+  neo4j:
+    version: 4.4.44-community
