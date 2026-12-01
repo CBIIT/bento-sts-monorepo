@@ -4,7 +4,7 @@ Use the [coordinator](../prompts/coordinator.md) to dispatch and track this work
 
 ## Inputs
 
-Start with a task plan path (`TASK_PLAN`) and the user's requested mode: plan, implement, review, or qa. Optionally select one task row or role. Paths in each task plan must be explicit or relative to that plan; do not infer a ticket number from the branch, directory naming pattern, or another task.
+Start with a user-supplied task plan path (`TASK_PLAN`). An execution request containing only TASK_PLAN defaults to implement mode and the complete feature, including required verification, as defined by the [coordinator invocation](../prompts/coordinator.md#invocation). The user may override the mode (plan, implement, review, or qa) and select a task row or scope. Explicit user restrictions take precedence over defaults; historical plan modes/selections do not narrow a new TASK_PLAN-only execution request. Quoted examples and workflow-edit requests do not trigger implementation. Paths in each task plan must be explicit or relative to that plan; do not infer a ticket number from the branch, directory naming pattern, or another task.
 
 A task plan provides:
 
@@ -63,6 +63,11 @@ Use PASS, FAIL, BLOCKED, NOT RUN, or NOT APPLICABLE. Record why a gate is not ap
 
 ## Handoff
 
+Verification run artifacts remain local and must not be staged or committed,
+even with a later implementation commit request. This includes
+`.sdlc/verification/` and generated reports, logs, screenshots and traces.
+Preserve existing tracked artifacts without deleting or untracking them.
+
 Write results to the output directory supplied by the task plan. Use `test-results.md` for implementation evidence, `code-review.md` for review, and `e2e-qa.md` for browser QA. Each entry records:
 
 - Selected task/role, revision, and relevant working-tree state.
@@ -76,3 +81,7 @@ Record evidence when work occurs. Avoid empty result reports and repeated workfl
 ## Review and remediation
 
 Use an independent context for implementation review. Route code defects to the implementing role, interface disagreement to the contract owner, and requirement/design questions to the relevant owner. Recheck the changed behavior and any affected regression boundary after a fix. Close the selected task when its criteria and applicable gates are satisfied; report remaining feature work separately.
+
+## Required design traceability
+
+For visual work, apply the [Figma MCP checkpoints and active component map](../design/README.md#mandatory-spec-driven-design-checkpoints) at spec/readiness, implementation, verification and review. Include map IDs in selected task rows. Read exact source/instance/variant context through MCP before editing and record per-row expected/actual functional and visual results afterward. API changes require all mapped consumer checks. Missing mapping blocks only the affected slice; unverified visual coverage cannot pass completion.

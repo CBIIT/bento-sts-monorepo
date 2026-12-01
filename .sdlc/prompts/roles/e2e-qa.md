@@ -26,3 +26,7 @@ A missing capability blocks only its scenario. Continue other ready scenarios an
 Write `e2e-qa.md` in the task's output directory. Record each scenario's expected/actual result, status, reproduction steps, evidence, and owner, plus exact commands and environment. Store traces and failure images under the designated evidence/run location.
 
 Rerun affected scenarios after fixes and clean up only QA-owned resources. Automated accessibility checks alone do not establish full compliance; note the manual coverage actually performed.
+
+## Mandatory visual verification
+
+Use the [Figma MCP checkpoints and active component map](../../design/README.md#mandatory-spec-driven-design-checkpoints). Retrieve current exact nodes/variants through MCP and compare each assigned rendered state. Write `design-verification.md` in OUTPUT_DIR using the map's per-run result format. Record functional and visual status separately with viewport, URL, data source, tested revision, expected/actual result and evidence. Screenshot capture alone is NOT RUN for visual comparison. Report missing states and mismatches; do not issue a design PASS while required comparisons are absent.

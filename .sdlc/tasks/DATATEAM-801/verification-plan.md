@@ -72,11 +72,11 @@ Core scenarios use real API responses and Neo4j fixtures. API-failure simulation
 
 Use an automated accessibility checker with the agreed tool dependencies, plus keyboard-only navigation, visible focus, announcements, and contrast inspection. Include targeted screen-reader testing for the relevant user flow; if unavailable, record it as NOT RUN and avoid broad compliance claims.
 
-Compare layout against acquired Figma SVG and NCIDS/USWDS mapping. Proposed test widths are 1440, 768, and 375 CSS pixels, with a 320-pixel overflow probe; these are QA probes, not confirmed Figma breakpoints. Check long names, large counts, missing dates, busy controls, and sidebar behavior.
+Retrieve current source/instance/variant context through Figma MCP and compare rendered states using the [component map](../../design/2026-12-01/component-map.md) and [mandatory checkpoints](../../design/README.md#mandatory-spec-driven-design-checkpoints). Record separate functional and visual results for BM-01 through BM-06 when the full landing page is in scope. Proposed test widths are 1440, 768, and 375 CSS pixels, with a 320-pixel overflow probe; these are QA probes, not confirmed Figma breakpoints. Check long names, large counts, missing dates, busy controls, and sidebar behavior.
 
 ## Evidence and completion
 
-Write results to the output directory in the task plan. Use `evidence/<run-id>/` for retained traces and failure images. Screenshots can document QA failures; design references use SVG. Choose large-artifact retention/storage during CI setup.
+Write results to the output directory in the task plan. Use `evidence/<run-id>/` for retained traces and failure images. Screenshots are QA evidence only; design references use Figma MCP and minimal dated metadata. A screenshot capture does not establish visual approval. Choose large-artifact retention/storage during CI setup.
 
 Each scenario records expected result, actual result, status, environment, reproduction steps, evidence path, and owner. Reviewer findings include severity, file location, acceptance ID, and rerun disposition. Unit tests cannot establish browser execution, design fidelity, or reviewer independence.
 
@@ -84,7 +84,7 @@ Task completion follows its selected criteria and gates. Full-feature completion
 
 ## Existing API migration verification
 
-Status: implementation checks passed (13 backend, 19 frontend unit/component, 15 isolated browser and 3 live read-only browser tests). Independent review not run. Fresh results are recorded in `../../verification/DATATEAM-801/evidence/20261117-existing-api-migration/`; previous results do not establish migration correctness.
+Status: planned, NOT RUN. Previous model-cards and frontend test results do not establish migration correctness.
 
 | Boundary | Required checks |
 | --- | --- |
@@ -96,3 +96,49 @@ Status: implementation checks passed (13 backend, 19 frontend unit/component, 15
 | Handoff | Generate types deterministically; typecheck/lint/Vitest/build; focused backend and real HTTP/DB tests; applicable browser tests and independent review on the final snapshot |
 
 Record inventory payload size and latency before/after. Retain `/models/count` semantics; frontend distinct model count must not use this endpoint as a distinct-name count. No production performance claim without measurement.
+
+## Updated acceptance checks (2026-12-01)
+
+These checks supersede conflicting older visual/search assumptions. They are planned,
+not executed by this documentation update. Use the current [Figma reference](../../design/2026-12-01/design.md).
+
+| Check | Required evidence |
+| --- | --- |
+| Header/sidebar placement (AC-07/17) | No standalone header text search; model selector retained; sidebar Global Search has an accessible text input and submit behavior |
+| Global scope (AC-18) | Real search returns an eligible entity absent from default cards; current/all card toggles do not silently define global-search scope |
+| Counts (AC-03/04) | Distinct-model primary count; secondary model/version count only in non-current inclusion mode; filtering and paging interpretation tested |
+| Initial/all versions (AC-02/04) | One current card for every model initially; all-version option; no accidental two-model limit on initial listing |
+| Navigation (AC-08) | Search Terms and Compare Models reach working agreed routes; placeholders do not pass |
+| Design comparison | Read node221:21108 and relevant child context through MCP; record node IDs and observation date; use no historical SVG as current authority |
+| Model selection | Test the two-model selection constraint only after its filtering/comparison meaning is reconciled with DATATEAM-803 |
+
+Do not treat the prototype URL as proof that destinations or search semantics were verified.
+
+## Automated traceability and completion checks
+
+Run from the repository root:
+
+```sh
+python -m unittest discover -s qa/design-traceability -p 'test_*.py'
+python qa/design-traceability/check.py
+python qa/design-traceability/check.py --require-complete
+```
+
+The index is `.sdlc/design/2026-12-01/verification-status.json`. It links every
+active map row and all 17 local spec acceptance criteria to task assignments,
+consumers/check destinations and recorded results. Missing rows, invalid paths,
+changed requirement content, stale evidence hashes and partial evidence promoted
+to full PASS fail integrity validation. Update the index after actual verification;
+do not alter historical reports to manufacture a pass.
+
+The separate `design-completion` CI job additionally requires all indexed criteria
+and both functional/visual statuses for all six map rows to pass, with independent
+review on the same source snapshot. It intentionally fails while required work is
+BLOCKED or NOT RUN. This full-feature signal does not prevent unrelated slices
+from progressing. Integrity success alone is not feature or design completion.
+
+CI checks evidence structure and freshness; it cannot perform Figma comparison
+or prove reviewer independence. Reviewers still inspect actual comparisons and
+execution results. Configure repository branch protection separately if this
+status must block merges; adding a workflow alone does not change remote rules.
+Existing evidence files referenced by the index must be included when publishing.

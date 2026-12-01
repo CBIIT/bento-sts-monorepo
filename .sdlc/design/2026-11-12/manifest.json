@@ -3,7 +3,7 @@
   "file_key": "GRMUjXZMnGKCopFpyVbrLv",
   "node_id": "200:5008",
   "url": "https://www.figma.com/design/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=200-5008",
-  "status": "saved",
+  "status": "historical_exports_removed",
   "format": "svg",
   "acquired_at": "2026-11-17T15:29:24.237094+00:00",
   "file_version": null,
@@ -517,5 +517,8 @@
   },
   "replaced_at": "2026-11-17T15:34:05.301729+00:00",
   "scope": "Individual items inside section 200:5008 (MDB Design -11/12/2026), matching the user-specified dark gray area.",
-  "design_version_date": "2026-11-12"
+  "design_version_date": "2026-11-12",
+  "local_files_present": false,
+  "local_exports_removed_at": "2026-12-01",
+  "local_exports_note": "Comparison SVG exports removed at user request. Artifact paths and checksums below are historical provenance. Use the source Figma URL for design review."
 }
