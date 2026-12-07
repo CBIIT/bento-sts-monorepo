@@ -13,9 +13,6 @@
     "generate:api": "node scripts/generate-api.mjs",
     "test:e2e": "playwright test --config playwright.browse.config.ts",
     "build:preview": "npm run build && npm run preview -- --open",
-    "mocks:capture": "node scripts/capture-mocks.mjs",
-    "mocks:serve": "node scripts/serve-mocks.mjs",
-    "mocks:capture-details": "node scripts/capture-detail-mocks.mjs",
     "test:e2e:details": "playwright test --config playwright.details.config.ts",
     "test:e2e:mock": "playwright test --config playwright.mock.config.ts"
   },

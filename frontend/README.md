@@ -63,40 +63,21 @@ The E2E suite includes `e2e/design-review.spec.ts`, which captures Browse Models
 
 ## Choose the API with .env
 
-The frontend runs with `npm run dev` (or `npm run build:preview`).
-Set only `BE_API_BASE_URL` in `frontend/.env`:
+The frontend runs with `npm run dev` or `npm run build:preview`.
+Leave `BE_API_BASE_URL=` empty in `.env` to use browser-internal MSW.
+No backend, separate mock server, database, or snapshot file is needed.
+Set a real URL to disable MSW and use the existing `/api` proxy. Restart Vite
+when changing it; rebuild for preview/deployment. Mock deployments require HTTPS
+or localhost for Service Workers.
 
-```dotenv
-# Empty or unset: browser-internal MSW using the captured snapshot.
-BE_API_BASE_URL=
-# A nonempty URL: actual backend via /api proxy, with MSW disabled.
-# BE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-No separate mock server or mock port is required. In mock mode, the frontend
-loads `/mock-data/snapshot.json`, starts MSW, and only then renders the application.
-Uncaptured API calls return 501 instead of leaking to the real backend. In live
-mode, the old MSW registration is removed and Vite proxies `/api/*` to the configured
-backend, stripping `/api`. No additional environment flag is used.
-Restart Vite after changing `.env`; rebuild for preview or deployment because
-mock activation is decided at build time. Mock deployments require HTTPS (localhost
-also supports Service Workers). Live builds exclude the snapshot and MSW browser
-bundle. The worker asset alone does not activate mocking.
-The optional `mocks:serve` command is retained for standalone snapshot consumers;
-it is not part of the normal FE workflow.
-
-Responses are stored in `src/mocks/snapshot.json`, with their capture timestamp.
-To refresh them from the actual backend, run:
-
-```sh
-BE_API_BASE_URL=http://127.0.0.1:28000 npm run mocks:capture
-```
-
-Pass an explicit real backend URL when capturing data. Capture only performs GET requests and replaces the snapshot after all
-requests complete. These are separate reads, not a transactional database export.
-Review the data diff before committing. The snapshot covers Browse Models and
-model details, not all STS endpoints. Unsupported requests return 501 and unknown
-model node lists return 404. Browser mock responses can be identified as Service Worker responses in developer tools.
+The small, hand-written `src/mocks/fixtures.ts` dataset is entirely fictional:
+`DEMO_ALPHA`, `DEMO_EMPTY`, and 12 larger domain examples: 14 model names / 27 versions total.
+Each larger model has 10 nodes, 62 properties, and 10 relationships. Three fake CDEs
+provide 2, 5, and 24 permissible values. All identifiers and values are invented.
+Models, nodes, properties, terms, relationships and CDE pages all use these fixtures.
+MSW returns 404 for missing identities and 501 for unsupported operations, without
+falling back to a real backend. Edit the fixtures to add development scenarios.
+Real API/DB snapshots and capture/standalone-server scripts have been removed.
 
 ## Entity-detail design (live Figma, 2026-11-30)
 
@@ -117,10 +98,7 @@ text, dates, CDE IDs, and graph edges are not substituted for real data.
 The Relationships tab uses `GET /v2/model/{model}/version/{version}/relationships`
 to render actual `has_src` → `has_dst` connections and stored multiplicity, with
 zoom, node links, and an accessible relationship list. Deploy the updated backend
-before switching from the local mock to a live API. The relationship
-snapshot was read from the connected MDB and verified against catalog counts;
-227 versions matched. CDS 10.0.1-ab522d2 has an incomplete snapshot and returns 503
-instead of a misleading empty graph. No database writes were performed. The property CDE endpoint (`.../node/{node}/property/{property}/cdes`) follows
+before switching from the local mock to a live API. The property CDE endpoint (`.../node/{node}/property/{property}/cdes`) follows
 `has_concept` / `represents` to caDSR terms, scoped by model, version, node and
 property. It returns all associations; the FE links each exact ID/version to the
 existing CDE-PV endpoint. Missing versions are shown without a detail link.
@@ -128,27 +106,8 @@ Unassociated properties and service failures have distinct states. Direct CDE
 routes validate the property association before showing details. Deploy this
 backend change before switching the FE to a live API that lacks the new route.
 
-The model/node snapshot alone does not include property/term/CDE requests. After
-deploying the new backend routes, capture those separately from that API and
-restart or rebuild the frontend:
-
-```sh
-BE_API_BASE_URL=https://sts-dev.cancer.gov npm run mocks:capture-details
-# Default: current model versions. Select versions, or all history:
-BE_API_BASE_URL=https://sts-dev.cancer.gov npm run mocks:capture-details -- PSDC@1.0.0
-BE_API_BASE_URL=https://sts-dev.cancer.gov npm run mocks:capture-details -- --all
-```
-
-`detailModelVersions` and `detailsCapturedAt` in the snapshot record coverage.
-Actual 404 responses are retained. Uncaptured requests still fail explicitly;
-the mock API never silently forwards them to a live backend.
-
-Run `npm run test:e2e:details` with an internal-mock FE build and preview running to verify the recorded PSDC detail flow, responsive layout, and accessibility. Unit tests run with `npm test`. `detailCaptureErrors` records upstream non-404 failures; their status is preserved instead of inventing successful data.
-
-The CDE snapshot contains 5,780 property association responses and 981 CDE details.
-`cdesCapturedAt` and `cdesSource` record provenance. Official value-set values and
-caDSR NCIt mappings are read from MDB; synonyms are not captured except in the
-exact deployed API response for CDE 16979765 version 1 used in browser verification.
+Run `npm test`, `npm run test:e2e:details` (with the FE preview running), and
+`npm run test:e2e:mock` to verify the synthetic detail flows and mock/live switch.
 
 The relationship canvas uses MIT-licensed React Flow (`@xyflow/react`) with custom
 Figma-style nodes and edges. Drag a node to move it, drag the background to pan,

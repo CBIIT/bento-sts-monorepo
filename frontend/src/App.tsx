@@ -63,9 +63,9 @@ function Browse() {
       <div ref={modelPickerRef} className={`model-picker ${filterOpen ? 'is-expanded' : ''}`} onKeyDown={(event) => { if (event.key === 'Escape') { setFilterOpen(false); document.getElementById('model-picker-button')?.focus(); } }}>
         <button id="model-picker-button" className="model-picker-button" aria-label="Models" aria-expanded={filterOpen} aria-controls="model-filter" onClick={() => setFilterOpen(!filterOpen)}>
           <span>{input.models?.length && !filterOpen ? input.models.join(', ') : 'Select your model(s), up to two maximum'}</span>
-          {(!input.models?.length || filterOpen) && <img src={asset('select-arrow')} alt="" className="point-down" />}
+          {(!input.models?.length || filterOpen) && <span className="model-picker-icon" aria-hidden="true"><img src={asset('select-arrow')} alt="" className={filterOpen ? undefined : 'point-down'} /></span>}
         </button>
-        {!!input.models?.length && !filterOpen && <button className="model-picker-clear" aria-label="Clear model selection" onClick={() => { update({ models: null, search: '' }); document.getElementById('model-picker-button')?.focus(); }}>×</button>}
+        {!!input.models?.length && !filterOpen && <button className="model-picker-clear model-picker-icon" aria-label="Clear model selection" onClick={() => { update({ models: null, search: '' }); document.getElementById('model-picker-button')?.focus(); }}>×</button>}
         {filterOpen && <div id="model-filter" className="model-picker-options" role="group" aria-label="Select up to two models">
           {options.map((option) => <button key={option.model_id} type="button" aria-pressed={input.models?.includes(option.model_id) ?? false} disabled={!!input.models && input.models.length >= 2 && !input.models.includes(option.model_id)} onClick={() => toggleModel(option.model_id, !input.models?.includes(option.model_id))}>{option.display_name}</button>)}
         </div>}
