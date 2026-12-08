@@ -2,7 +2,7 @@ Notes: Service Versions
 project: mdb
 services:
   frontend:
-    version: new-fe-svc.5
+    version: new-fe-svc.6
   api:
     version: main.43
   fast_api:
