@@ -3,7 +3,7 @@ export type Inventory = components['schemas']['ModelWithCounts'][];
 export type Card = { model_id: string; version_id: string; short_name: string; display_name: string; version: string; is_current: boolean; release_date: null; external_url?: string; counts: Inventory[number]['counts'] };
 export type Catalog = { items: Card[]; counts: { models: number; model_versions: number }; page: { skip: number; limit: number; total: number }; available_models: { model_id: string; short_name: string; display_name: string }[] };
 export type CatalogInput = { search?: string; all: boolean; models: string[] | null; sort: 'short_name' | 'version'; direction: 'asc' | 'desc'; skip: number; limit: number };
-export const initialInput: CatalogInput = { all: false, models: null, sort: 'short_name', direction: 'asc', skip: 0, limit: 50 };
+export const initialInput: CatalogInput = { all: false, models: null, sort: 'short_name', direction: 'asc', skip: 0, limit: 12 };
 export const inventoryUrl = '/api/v2/models/?include_counts=true';
 export async function getInventory(signal?: AbortSignal): Promise<Inventory> {
   const response = await fetch(inventoryUrl, { signal, headers: { Accept: 'application/json' } });
@@ -73,15 +73,18 @@ export function deriveCatalog(inventory: Inventory, input: CatalogInput): Catalo
   eligible.sort((a, b) => input.sort === 'version'
     ? compareVersions(a.version!, b.version!) * direction || names(a.name!, b.name!) || lexical(a.nanoid!, b.nanoid!)
     : names(a.name!, b.name!) * direction || -compareVersions(a.version!, b.version!) || -lexical(a.nanoid!, b.nanoid!));
+  const skip = input.limit === 0 ? 0 : Math.min(input.skip, Math.max(0, Math.ceil(eligible.length / input.limit) - 1) * input.limit);
   return {
-    items: eligible.slice(input.skip, input.skip + input.limit).map(m => ({ model_id: m.name!, version_id: m.nanoid!, short_name: m.name!, display_name: m.full_name?.trim() || m.name!, version: m.version!, is_current: current.has(m.nanoid!), release_date: null, external_url: safeExternalUrl(m.repository), counts: m.counts })),
+    items: eligible.slice(skip, input.limit === 0 ? undefined : skip + input.limit).map(m => ({ model_id: m.name!, version_id: m.nanoid!, short_name: m.name!, display_name: m.full_name?.trim() || m.name!, version: m.version!, is_current: current.has(m.nanoid!), release_date: null, external_url: safeExternalUrl(m.repository), counts: m.counts })),
     counts: { models: new Set(eligible.map(m => m.name)).size, model_versions: eligible.length },
-    page: { skip: input.skip, limit: input.limit, total: eligible.length }, available_models: options,
+    page: { skip, limit: input.limit, total: eligible.length }, available_models: options,
   };
 }
 export function inputFromHash(hash: string): CatalogInput {
   const params = new URLSearchParams(hash.split('?')[1] || '');
   const offset = Number(params.get('skip') || 0);
+  const requestedLimit = params.get('limit') === 'all' ? 0 : Number(params.get('limit') || initialInput.limit);
+  const limit = [0, 12, 24, 48, 96].includes(requestedLimit) ? requestedLimit : initialInput.limit;
   return {
     ...initialInput,
     all: params.get('all') === 'true',
@@ -89,7 +92,8 @@ export function inputFromHash(hash: string): CatalogInput {
     models: params.get('none') === 'true' ? [] : params.has('model') ? [...new Set(params.getAll('model'))].sort() : null,
     sort: params.get('sort') === 'version' ? 'version' : 'short_name',
     direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
-    skip: Number.isSafeInteger(offset) && offset >= 0 ? offset : 0,
+    limit,
+    skip: limit !== 0 && Number.isSafeInteger(offset) && offset >= 0 ? offset : 0,
   };
 }
 export function inputToHash(input: CatalogInput): string {
@@ -100,7 +104,8 @@ export function inputToHash(input: CatalogInput): string {
   [...new Set(input.models || [])].sort().forEach((value) => params.append('model', value));
   if (input.sort !== initialInput.sort) params.set('sort', input.sort);
   if (input.direction !== initialInput.direction) params.set('direction', input.direction);
-  if (input.skip) params.set('skip', String(input.skip));
+  if (input.skip && input.limit !== 0) params.set('skip', String(input.skip));
+  if (input.limit !== initialInput.limit) params.set('limit', input.limit === 0 ? 'all' : String(input.limit));
   return `#/${params.size ? `?${params}` : ''}`;
 }
 export type ModelDetailResult = { model: Card | null; nodes: components['schemas']['Node'][] };

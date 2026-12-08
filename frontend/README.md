@@ -114,3 +114,16 @@ Figma-style nodes and edges. Drag a node to move it, drag the background to pan,
 and scroll/pinch or use the zoom buttons to zoom. Fit view frames all nodes; Reset
 restores the initial layout. Positions are temporary UI state and are not written
 to the backend. Relationship creation, deletion, and reconnection are disabled.
+
+Browse Models pagination defaults to 12 cards and supports 24, 48, 96, or All.
+Use the page field (Enter or blur) or first/previous/next/last controls to navigate.
+Page size and offset are retained in hash URLs and detail-return links. Changing
+filters or page size starts at page one. All Results clears model/text filters;
+it preserves the version toggle, sorting and cards-per-page preference.
+
+Current rollout: only Browse Models is enabled. View Details controls retain their normal appearance but have no click action,
+and direct non-main hash routes return to Browse Models with catalog query state
+preserved. Detail components, APIs, mocks and tests remain in the repository.
+`App` defaults `detailsEnabled` to false; detail component regression tests explicitly
+enable it. The existing detail E2E suite is retained for a future enabled rollout
+and is not an acceptance suite for this main-only mode.

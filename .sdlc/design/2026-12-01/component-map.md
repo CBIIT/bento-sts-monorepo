@@ -42,3 +42,9 @@ Machine-readable whole-row and acceptance status:
 [verification-status.json](verification-status.json). CI checks its IDs against
 this table and the spec, task assignments, evidence paths and source hashes.
 Scoped historical self-checks remain partial; none imply a whole-row PASS.
+
+Additional scoped rows for the 2026-12-08 pagination / All Results request:
+[PAG-01 and PAG-02](../2026-12-08/pagination.md). Existing BM rows and historical verdicts remain unchanged.
+
+BM-02 sidebar follow-up: [2026-12-08 NAV-01 update](../2026-12-08/sidebar.md)
+records the expanded/collapsed source variants and the user-authorized disabled API Documentation item.

@@ -27,7 +27,7 @@ describe('inventory adapter', () => {
   it('supports both sort directions and pages beyond 200', () => {
     expect(deriveCatalog(inventory, { ...initialInput, direction: 'desc' }).items.map(m => m.model_id)).toEqual(['TEST','B','A']);
     const all = Array.from({length: 223}, (_,i) => record('A', `1.0.${i}`));
-    expect(deriveCatalog(all, { ...initialInput, all: true, sort: 'version', skip: 200 }).items).toHaveLength(23);
+    expect(deriveCatalog(all, { ...initialInput, all: true, sort: 'version', skip: 200, limit: 50 }).items).toHaveLength(23);
   });
   it('round-trips complete URL state', () => {
     const input = { ...initialInput, all: true, models: ['A'], search: 'a', sort: 'version' as const, direction: 'desc' as const, skip: 50 };
@@ -77,4 +77,17 @@ it('uses server full_name for options without changing identity and falls back o
     { model_id: 'CUSTOM', short_name: 'CUSTOM', display_name: 'Server Provided Custom Name' },
     { model_id: 'UNKNOWN', short_name: 'UNKNOWN', display_name: 'UNKNOWN' },
   ]);
+});
+
+it('persists supported page sizes, bounds stale offsets and supports unpaged results', () => {
+  for (const limit of [12, 24, 48, 96, 0]) {
+    const input = { ...initialInput, limit };
+    expect(inputFromHash(inputToHash(input))).toEqual(input);
+  }
+  expect(inputFromHash('#/?limit=-1').limit).toBe(12);
+  expect(inputFromHash('#/?limit=all&skip=999').skip).toBe(0);
+  expect(deriveCatalog(inventory, { ...initialInput, skip: 999 }).page.skip).toBe(0);
+  const all = deriveCatalog(inventory, { ...initialInput, all: true, limit: 0, skip: 99 });
+  expect(all.items).toHaveLength(inventory.length);
+  expect(all.page.skip).toBe(0);
 });

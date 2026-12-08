@@ -15,7 +15,7 @@ beforeEach(() => {
   }));
 });
 afterEach(() => vi.unstubAllGlobals());
-const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
+const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App detailsEnabled /></QueryClientProvider>);
 it('shows Figma node groups and one-node-at-a-time controls', async () => {
   mount();
   const group = await screen.findByRole('region', { name: 'study' });

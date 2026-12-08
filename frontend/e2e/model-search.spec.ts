@@ -55,7 +55,7 @@ test('mapped model cards show full names and distinguish current and historical 
   await expect(current.locator('.version-line')).toHaveCSS('flex-direction', 'row');
   await expect(current.locator('.version-line')).toHaveCSS('flex-wrap', 'nowrap');
   await expect(current).toHaveCSS('font-family', 'Inter, Arial, sans-serif');
-  await expect(current.locator('.current-badge')).toHaveCSS('background-color', 'rgb(204, 204, 204)');
+  await expect(current.locator('.current-badge')).toHaveCSS('background-color', 'rgb(172, 207, 243)');
   await page.screenshot({ path: testInfo.outputPath('current-card.png') });
   await page.getByRole('checkbox', { name: 'Include all versions' }).check();
   const historical = page.locator('.model-card.is-historical').first();

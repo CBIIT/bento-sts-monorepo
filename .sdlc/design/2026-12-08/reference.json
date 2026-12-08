@@ -1,0 +1,29 @@
+{
+  "source": "User-provided updated DATATEAM-801 requirement",
+  "checked_at": "2026-12-08",
+  "file_key": "GRMUjXZMnGKCopFpyVbrLv",
+  "node_id": "221:21108",
+  "node_name": "Model Browser - Landing Page - Current Only",
+  "design_url": "https://www.figma.com/design/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=221-21108",
+  "prototype_url": "https://www.figma.com/proto/GRMUjXZMnGKCopFpyVbrLv/MDB-design?node-id=221-21108&starting-point-node-id=221%3A21108&page-id=0%3A1",
+  "figma_version": null,
+  "inspection": "MCP context and inline renders: current/historical card source and current page instance, header, sorting, sidebar variants, pagination; previous facts carried with explicit scope.",
+  "nodes": {
+    "sidebar": "221:21125",
+    "header": "221:21740",
+    "model_selector": "447:9789",
+    "version_toggle_and_count": "439:9586",
+    "model_selector_component": "447:9767",
+    "model_selector_default": "447:9766",
+    "model_selector_expanded": "447:9768",
+    "model_selector_selected": "459:10465",
+    "current_card": "215:20213",
+    "current_card_instance": "470:19422",
+    "historical_card": "505:14917",
+    "pagination": "577:15002",
+    "all_results": "608:15990",
+    "sidebar_collapsed": "211:19360"
+  },
+  "prototype_interactions_verified": false,
+  "baseline": "baseline.json"
+}

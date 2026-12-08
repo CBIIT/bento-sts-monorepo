@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 const response = [{ name: 'A', nanoid: 'A-3', version: '3.0.0', is_latest_version: true, counts: { nodes: 2, properties: 3, relationships: 1 } }, { name: 'A', nanoid: 'A-2', version: '2.0.0', is_latest_version: false, counts: { nodes: 0, properties: 0, relationships: 0 } }];
-const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
+const mount = (detailsEnabled = true) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App detailsEnabled={detailsEnabled} /></QueryClientProvider>);
 beforeEach(() => { window.location.hash = '#/'; vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(response), { status: 200 })))); });
 afterEach(() => vi.unstubAllGlobals());
 it('renders API-backed cards and current-version controls', async () => {
@@ -117,4 +117,49 @@ it('uses full names in cards and keeps model and version counts together', async
   expect(await screen.findByRole('article', { name: 'A version 2.0.0' })).toHaveClass('is-historical');
   expect(document.querySelector('.result-summary')).toHaveTextContent('1 Models');
   expect(document.querySelector('.result-summary')).toHaveTextContent('2 Model versions');
+});
+
+it('pages the inventory, changes page size, jumps, and resets model filters', async () => {
+  const rows = Array.from({ length: 27 }, (_, index) => ({ ...response[0], name: `MODEL_${String(index).padStart(2, '0')}`, nanoid: `model-${index}` }));
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(rows)))));
+  mount();
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(12));
+  expect(screen.getByRole('button', { name: 'First page' })).toBeDisabled();
+  await userEvent.click(screen.getByRole('button', { name: 'Last page' }));
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
+  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  const page = screen.getByRole('textbox', { name: 'Page number' });
+  await userEvent.clear(page); await userEvent.type(page, '2{Enter}');
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(12));
+  expect(window.location.hash).toContain('skip=12');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Cards per page' }), '24');
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24));
+  expect(window.location.hash).toContain('limit=24');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Cards per page' }), '0');
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(27));
+  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+  await userEvent.click(screen.getByRole('button', { name: 'MODEL_00' }));
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
+  await userEvent.click(screen.getByRole('button', { name: 'All Results' }));
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(27));
+  expect(window.location.hash).not.toContain('model=');
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('main-only mode disables detail links and returns direct detail routes to the catalog', async () => {
+  window.location.hash = '#/model/A/3.0.0/node/study?all=true';
+  mount(false);
+  await screen.findByRole('article', { name: 'A version 3.0.0' });
+  await waitFor(() => expect(window.location.hash).toBe('#/?all=true'));
+  expect(screen.queryByRole('link', { name: 'View Details' })).not.toBeInTheDocument();
+  for (const button of screen.getAllByRole('button', { name: 'View Details' })) {
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(button);
+  }
+  expect(window.location.hash).toBe('#/?all=true');
+  expect(screen.getByRole('heading', { name: 'Browse Models' })).toBeInTheDocument();
+  expect(fetch).toHaveBeenCalledTimes(1);
 });
