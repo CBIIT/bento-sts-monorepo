@@ -1,9 +1,11 @@
 node_modules/
-dist/
 build/
+qa-results/
+playwright-report/
+
 .env
 .env.*
 !.env.example
-qa-results/
+
+dist/
 test-results/
-playwright-report/

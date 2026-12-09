@@ -1,0 +1,138 @@
+{
+  "observed_on": "2026-12-08",
+  "figma_modified_at": null,
+  "figma_version": null,
+  "reference": "reference.json",
+  "coverage": "Browse Models scoped facts verified through Figma MCP; source facts are not a whole-application parity verdict.",
+  "facts": {
+    "221:21108": {
+      "name": "Model Browser - Landing Page - Current Only",
+      "width": 1700,
+      "height": 1163
+    },
+    "221:21125": {
+      "width": 269,
+      "background": "#93b8de",
+      "navigation": [
+        "Browse Models",
+        "Search Terms",
+        "Compare Models",
+        "API Documentation",
+        "Global Search"
+      ],
+      "search_label": "Search all of MDB-STS"
+    },
+    "221:21740": {
+      "title": "Browse Models",
+      "background": "#dfeff7",
+      "standalone_text_search": false,
+      "version_label": "Include all versions. Default shows current."
+    },
+    "447:9767": {
+      "name": "Frame 427319745",
+      "variants": {
+        "default": "447:9766",
+        "expanded": "447:9768",
+        "selected": "459:10465"
+      },
+      "label": "Select your model(s), up to two maximum",
+      "width": 724,
+      "control_height": 50,
+      "font": "Inter",
+      "font_size": 18,
+      "border": "#4862cc",
+      "radius": 5,
+      "expanded_row_height": 45,
+      "expanded_divider": "#6f88ee",
+      "selected_control": "Abbreviations separated by comma; close icon",
+      "extra_search_checkbox_or_action_buttons": false,
+      "expanded_label_format": "Full model names; selected collapsed values remain abbreviations"
+    },
+    "211:19360": {
+      "width": 85,
+      "compact_logo": [
+        38,
+        17
+      ],
+      "menu_row_height": 68
+    },
+    "215:20213": {
+      "background": "#213b5c",
+      "border": "#ccc",
+      "radius": 5,
+      "reference_size": [
+        626,
+        186
+      ],
+      "current_badge": {
+        "node": "579:22173",
+        "background": "#accff3",
+        "text_color": "#2b3037",
+        "font": "Datatype",
+        "font_size": 16,
+        "size": [
+          69,
+          25
+        ]
+      },
+      "version_color": "#ccc",
+      "metadata_color": "#96999c",
+      "title_font": "Outfit",
+      "title_size": 22,
+      "counter_color": "#6f88ee",
+      "page_instance": "470:19422"
+    },
+    "505:14917": {
+      "background": "#2b3037",
+      "current_badge": false,
+      "version_color": "#96999c"
+    },
+    "577:15002": {
+      "height": 40,
+      "group_gap": 15,
+      "font": "Inter",
+      "font_size": 14,
+      "page_sizes": [
+        12,
+        24,
+        48,
+        96,
+        "All"
+      ],
+      "page_input": true,
+      "navigation": [
+        "first",
+        "previous",
+        "next",
+        "last"
+      ],
+      "placement": "above cards, right of count"
+    },
+    "608:15990": {
+      "label": "All Results",
+      "height": 40,
+      "background": "#fff",
+      "border": "#ccc",
+      "font_size": 17,
+      "placement": "after Release Date",
+      "action": "not specified by inspected source; FE clears model/text filter"
+    },
+    "476:27818": {
+      "active_background": "#2b3037",
+      "text_color": "#fff",
+      "font": "Inter",
+      "font_size": 17
+    }
+  },
+  "implementation_files": [
+    "frontend/src/App.tsx",
+    "frontend/src/styles.css"
+  ],
+  "ignore": [
+    "Temporary asset URLs",
+    "Generated code formatting",
+    "Canvas position",
+    "Example model names, counts and selected values"
+  ],
+  "coverage_note": "Card badge color absent from old JSON; old 2026-12-01 verification report and FE recorded gray #ccc. Latest component and page instance both use #accff3. Preserve user-requested picker up-arrow while expanded, and API Documentation disabled."
+}

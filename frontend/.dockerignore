@@ -1,12 +1,6 @@
 node_modules
-dist
 build
-.git
-.env
-.env.*
-qa-results
+dist
 test-results
+qa-results
 playwright-report
-coverage
-*.log
-.DS_Store

@@ -1,7 +1,7 @@
 # Figma change checks
 
-The active reference is [2026-12-01/reference.json](2026-12-01/reference.json).
-Its [baseline.json](2026-12-01/baseline.json) stores only inspected, stable facts.
+The active reference is [2026-12-08/reference.json](2026-12-08/reference.json).
+Its [baseline.json](2026-12-08/baseline.json) stores only inspected, stable facts.
 The directory date is the observation date, not a Figma modification date.
 
 Before design-dependent planning, frontend changes, or visual QA:
@@ -19,7 +19,7 @@ not require a Figma check.
 
 ## Mandatory spec-driven design checkpoints
 
-Use the active [component map](2026-12-01/component-map.md). This applies to
+Use the active [component map](2026-12-08/component-map.md). This applies to
 visual work regardless of ticket number. Backend-only changes need a consumer
 impact check when they change fields used by mapped UI components.
 

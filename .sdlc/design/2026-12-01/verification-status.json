@@ -1,5 +1,5 @@
 {
-  "component_map": ".sdlc/design/2026-12-01/component-map.md",
+  "component_map": ".sdlc/design/2026-12-08/component-map.md",
   "task_plan": ".sdlc/tasks/DATATEAM-801/plan.md",
   "note": "Whole-row statuses. Scoped historical passes are retained in the linked report, not promoted to whole-row PASS. This index is not a new visual execution.",
   "rows": [

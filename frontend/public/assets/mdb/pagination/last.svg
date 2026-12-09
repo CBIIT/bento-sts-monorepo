@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="40" viewBox="0 0 32 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Last page &#194;&#183; Disabled">
+<mask id="path-1-inside-1_0_4" fill="white">
+<path d="M0 5C0 2.23858 2.23858 0 5 0H27C29.7614 0 32 2.23858 32 5V35C32 37.7614 29.7614 40 27 40H5C2.23858 40 0 37.7614 0 35V5Z"/>
+</mask>
+<path d="M0 5C0 2.23858 2.23858 0 5 0H27C29.7614 0 32 2.23858 32 5V35C32 37.7614 29.7614 40 27 40H5C2.23858 40 0 37.7614 0 35V5Z" fill="white"/>
+<path d="M5 0V1H27V0V-1H5V0ZM32 5H31V35H32H33V5H32ZM27 40V39H5V40V41H27V40ZM0 35H1V5H0H-1V35H0ZM5 40V39C2.79086 39 1 37.2091 1 35H0H-1C-1 38.3137 1.68629 41 5 41V40ZM32 35H31C31 37.2091 29.2091 39 27 39V40V41C30.3137 41 33 38.3137 33 35H32ZM27 0V1C29.2091 1 31 2.79086 31 5H32H33C33 1.68629 30.3137 -1 27 -1V0ZM5 0V-1C1.68629 -1 -1 1.68629 -1 5H0H1C1 2.79086 2.79086 1 5 1V0Z" fill="#CCCCCC" mask="url(#path-1-inside-1_0_4)"/>
+<path id="Navigation glyph" d="M20 15V25M12 15L17 20L12 25" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#96999C"/>
+</g>
+</svg>

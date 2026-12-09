@@ -1,0 +1,295 @@
+{
+  "components": {
+    "schemas": {
+      "CardCounts": {
+        "properties": {
+          "nodes": {
+            "minimum": 0,
+            "title": "Nodes",
+            "type": "integer"
+          },
+          "properties": {
+            "minimum": 0,
+            "title": "Properties",
+            "type": "integer"
+          },
+          "relationships": {
+            "minimum": 0,
+            "title": "Relationships",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "nodes",
+          "properties",
+          "relationships"
+        ],
+        "title": "CardCounts",
+        "type": "object"
+      },
+      "ModelInfo": {
+        "properties": {
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Full model name from MDB, or a verified server-side fallback; null when unknown.",
+            "title": "Full Name"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "is_latest_version": {
+            "title": "Is Latest Version",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "nanoid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nanoid"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository"
+          },
+          "type": {
+            "const": "Model",
+            "default": "Model",
+            "title": "Type",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "is_latest_version"
+        ],
+        "title": "ModelInfo",
+        "type": "object"
+      },
+      "ModelWithCounts": {
+        "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/CardCounts"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Full model name from MDB, or a verified server-side fallback; null when unknown.",
+            "title": "Full Name"
+          },
+          "handle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handle"
+          },
+          "is_latest_version": {
+            "title": "Is Latest Version",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "nanoid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nanoid"
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repository"
+          },
+          "type": {
+            "const": "Model",
+            "default": "Model",
+            "title": "Type",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "is_latest_version",
+          "counts"
+        ],
+        "title": "ModelWithCounts",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "\nThe Simple Terminology Server (STS) exposes elements of data models in\nan intuitive, consistent way. Data models expressed in the form of a\n[property graph](https://en.wikipedia.org/wiki/Graph_database#Labeled-property_graph)\n-- i.e., as nodes, relationships, properties, and terms -- can be explored and\nqueried via this interface. Data models are stored in an instance of a\n[Metamodel Database (MDB)](https://github.com/CBIIT/bento-meta) backed by a\n[Neo4j](https://neo4j.com) server.",
+    "title": "Simple Terminology Server",
+    "version": "2.5.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/v2/models/": {
+      "get": {
+        "operationId": "models_get_v2_models__get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "include_counts",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Counts",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ModelWithCounts"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ModelInfo"
+                      }
+                    ]
+                  },
+                  "title": "Response Models Get V2 Models  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not found."
+          },
+          "422": {
+            "description": "Bad parameters (skip or limit?)"
+          },
+          "503": {
+            "description": "Model inventory unavailable (include_counts only)."
+          }
+        },
+        "summary": "Get info on available models",
+        "tags": [
+          "models"
+        ]
+      }
+    }
+  }
+}
