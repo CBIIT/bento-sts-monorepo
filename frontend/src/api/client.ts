@@ -20,11 +20,6 @@ export async function getInventory(signal?: AbortSignal): Promise<Inventory> {
     }))) throw new Error('Invalid model inventory response.');
   return rows;
 }
-export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`The request could not be completed (${response.status}). Please try again.`);
-  return response.json() as Promise<T>;
-}
 
 export function safeExternalUrl(value: string | null | undefined): string | undefined {
   if (!value || [...value].some(c => c.charCodeAt(0) <= 32 || c.charCodeAt(0) === 127)) return undefined;
@@ -107,16 +102,6 @@ export function inputToHash(input: CatalogInput): string {
   if (input.skip && input.limit !== 0) params.set('skip', String(input.skip));
   if (input.limit !== initialInput.limit) params.set('limit', input.limit === 0 ? 'all' : String(input.limit));
   return `#/${params.size ? `?${params}` : ''}`;
-}
-export type ModelDetailResult = { model: Card | null; nodes: components['schemas']['Node'][] };
-export async function getModelDetail(model: string, version: string, signal?: AbortSignal): Promise<ModelDetailResult> {
-  const inventory = await getInventory(signal);
-  const catalog = deriveCatalog(inventory, { ...initialInput, all: true, models: [model], limit: inventory.length });
-  const selected = catalog.items.find(item => item.version === version);
-  if (!selected) return { model: null, nodes: [] };
-  if (selected.counts.nodes === 0) return { model: selected, nodes: [] };
-  const nodes = await getJson<components['schemas']['Node'][]>(`/api/v2/model/${encodeURIComponent(model)}/version/${encodeURIComponent(version)}/nodes`, signal);
-  return { model: selected, nodes };
 }
 
 // Resolve names against the complete catalog options, before client pagination.

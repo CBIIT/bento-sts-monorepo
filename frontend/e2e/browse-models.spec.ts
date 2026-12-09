@@ -75,25 +75,6 @@ test('reversible name and version sorting', async ({ page }) => {
   await expectCards(page, ['A version 3.0.0', 'A version 2.0.0', 'B version 2.0.0', 'A version 1.0.0', 'B version 1.0.0']);
 });
 
-test('detail navigation preserves selected model and version through reload and history', async ({ page }) => {
-  await allVersions(page).check();
-  await page.getByRole('article', { name: 'A version 1.0.0', exact: true }).getByRole('link', { name: 'View Details' }).click();
-  await expect(page).toHaveURL(/#\/model\/A\/1\.0\.0(?:\?|$)/);
-  await expect(page.getByRole('heading', { name: 'A', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Nodes & Properties/ })).toBeVisible();
-  await expect(page.locator('.node-group-header > button > span')).toHaveText(['node_0', 'node_1']);
-  await page.reload();
-  await expect(page.getByRole('heading', { name: /Nodes & Properties/ })).toBeVisible();
-  await page.getByRole('link', { name: 'Skip to main content' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('main')).toBeFocused();
-  await expect(page).toHaveURL(/#\/model\/A\/1\.0\.0(?:\?|$)/);
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Browse Models', exact: true })).toBeVisible();
-  await page.goForward();
-  await expect(page.getByRole('heading', { name: /Nodes & Properties/ })).toBeVisible();
-});
-
 test('rapid changes resolve to the final selection with real requests', async ({ page }) => {
   await expectCards(page, currentNames);
   await allVersions(page).check();
@@ -176,23 +157,6 @@ test('malformed encoded detail URL does not crash the application', async ({ pag
   await expectCards(page, currentNames);
   expect(errors).toEqual([]);
 });
-
-
-if (process.env.QA_EMPTY_MODEL === '1') {
-  test('valid empty model detail and unknown model are distinct', async ({ page }) => {
-    await page.getByRole('article', { name: 'C version 1.0.0', exact: true }).getByRole('link', { name: 'View Details' }).click();
-    await expect(page.getByRole('heading', { name: 'C', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'No nodes in this model version', exact: true })).toBeVisible();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await page.reload();
-    await expect(page.getByRole('heading', { name: 'No nodes in this model version', exact: true })).toBeVisible();
-    await page.goto('/#/model/UNKNOWN-QA/1.0.0');
-    await expect(page.getByRole('heading', { name: 'Model version not found', exact: true })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'No nodes in this model version', exact: true })).toHaveCount(0);
-    await page.goto('/#/model/C/9.9.9');
-    await expect(page.getByRole('heading', { name: 'Model version not found', exact: true })).toBeVisible();
-  });
-}
 
 
 if (process.env.QA_PAGINATION === '1') {

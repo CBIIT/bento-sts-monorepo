@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { deriveCatalog, compareVersions, getInventory, getModelDetail, inventoryUrl, initialInput, inputFromHash, inputToHash, safeExternalUrl } from './client';
+import { deriveCatalog, compareVersions, getInventory, inventoryUrl, initialInput, inputFromHash, inputToHash, safeExternalUrl } from './client';
 import type { Inventory } from './client';
 afterEach(() => vi.unstubAllGlobals());
 const record = (name: string, version: string, marked = false): Inventory[number] => ({ type: 'Model', name, version, nanoid: `${name}-${version}`, is_latest_version: marked, counts: { nodes: 0, properties: 2, relationships: 1 } });
@@ -38,7 +38,7 @@ describe('inventory adapter', () => {
     for (const value of ['javascript:alert(1)', 'https://user:pass@example.org', 'https://example.org/\n']) expect(safeExternalUrl(value)).toBeUndefined();
   });
 });
-describe('inventory transport and detail', () => {
+describe('inventory transport', () => {
   it('fetches the unbounded list and passes cancellation', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(inventory)));
     vi.stubGlobal('fetch', fetcher);
@@ -55,16 +55,6 @@ describe('inventory transport and detail', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('[{"name":"A"}]')).mockResolvedValueOnce(new Response('{}', {status:503})));
     await expect(getInventory()).rejects.toThrow('Invalid');
     await expect(getInventory()).rejects.toThrow('503');
-  });
-  it('distinguishes empty details from missing models without ambiguous node calls', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(inventory)))));
-    expect((await getModelDetail('A','1.10')).model?.version).toBe('1.10');
-    expect(await getModelDetail('A','missing')).toEqual({model:null,nodes:[]});
-    expect(fetch).toHaveBeenCalledTimes(2);
-  });
-  it('does not reinterpret a nodes404 as empty', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(JSON.stringify([{...record('A','1.0.0'),counts:{nodes:1,properties:0,relationships:0}}]))).mockResolvedValueOnce(new Response('{}',{status:404})));
-    await expect(getModelDetail('A','1.0.0')).rejects.toThrow('404');
   });
 });
 

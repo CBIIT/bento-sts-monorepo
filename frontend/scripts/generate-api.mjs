@@ -15,7 +15,35 @@ function canonical(value) {
   if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]));
   return value;
 }
-const schema = JSON.stringify(canonical(JSON.parse(exported.stdout)), null, 2) + '\n';
+// Generate only the API contract consumed by the landing page, including its
+// transitive component references. Keep this repeatable when backend schemas change.
+const fullSchema = JSON.parse(exported.stdout);
+const inventoryPath = '/v2/models/';
+if (!fullSchema.paths?.[inventoryPath]?.get) throw new Error('Model inventory endpoint missing from OpenAPI');
+const landingSchema = {
+  openapi: fullSchema.openapi,
+  info: fullSchema.info,
+  paths: { [inventoryPath]: { get: fullSchema.paths[inventoryPath].get } },
+  components: {},
+};
+const seen = new Set();
+function includeReferences(value) {
+  if (!value || typeof value !== 'object') return;
+  if (typeof value.$ref === 'string' && value.$ref.startsWith('#/components/')) {
+    const ref = value.$ref;
+    if (!seen.has(ref)) {
+      seen.add(ref);
+      const [, , group, name] = ref.split('/');
+      const component = fullSchema.components?.[group]?.[name];
+      if (!component) throw new Error(`Missing OpenAPI component: ${ref}`);
+      (landingSchema.components[group] ??= {})[name] = component;
+      includeReferences(component);
+    }
+  }
+  for (const child of Object.values(value)) includeReferences(child);
+}
+includeReferences(landingSchema.paths);
+const schema = JSON.stringify(canonical(landingSchema), null, 2) + '\n';
 mkdirSync(path.join(root, 'frontend/src/api'), { recursive: true });
 writeFileSync(path.join(root, 'frontend/src/api/openapi.json'), schema);
 const generated = spawnSync(path.join(root, 'frontend/node_modules/.bin/openapi-typescript'), ['src/api/openapi.json', '-o', 'src/api/schema.d.ts'], { cwd: path.join(root, 'frontend'), stdio: 'inherit' });

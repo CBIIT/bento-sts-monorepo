@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import App from './App';
 const response = [{ name: 'A', nanoid: 'A-3', version: '3.0.0', is_latest_version: true, counts: { nodes: 2, properties: 3, relationships: 1 } }, { name: 'A', nanoid: 'A-2', version: '2.0.0', is_latest_version: false, counts: { nodes: 0, properties: 0, relationships: 0 } }];
-const mount = (detailsEnabled = true) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App detailsEnabled={detailsEnabled} /></QueryClientProvider>);
+const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
 beforeEach(() => { window.location.hash = '#/'; vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(response), { status: 200 })))); });
 afterEach(() => vi.unstubAllGlobals());
 it('renders API-backed cards and current-version controls', async () => {
@@ -12,7 +12,7 @@ it('renders API-backed cards and current-version controls', async () => {
   expect(screen.getByRole('heading', { name: 'Browse Models' })).toBeInTheDocument();
   const card = await screen.findByRole('article', { name: 'A version 3.0.0' });
   expect(within(card).getByText('Nodes')).toBeInTheDocument();
-  expect(within(card).getByRole('link', { name: 'View Details' })).toHaveAttribute('href', '#/model/A/3.0.0');
+  expect(within(card).getByRole('button', { name: 'View Details' })).toHaveAttribute('aria-disabled', 'true');
   expect(screen.getByRole('checkbox', { name: 'Include all versions' })).not.toBeChecked();
 });
 it('includes older versions without refetching inventory', async () => {
@@ -42,25 +42,6 @@ it('selects models, preserves the URL, and clears back to all models', async () 
   await userEvent.click(screen.getByRole('button', { name: 'Clear model selection' }));
   expect(screen.getByText('Select your model(s), up to two maximum')).toBeInTheDocument();
   expect(window.location.hash).not.toContain('model=A');
-});
-
-it('renders an existing zero-node detail as empty, not a network error', async () => {
-  window.location.hash = '#/model/A/3.0.0';
-  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify([{ ...response[0], counts: { nodes: 0, properties: 0, relationships: 0 } }])))));
-  mount();
-  expect(await screen.findByRole('heading', { name: 'No nodes in this model version' })).toBeInTheDocument();
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-});
-it('renders missing model-version details as not found', async () => {
-  window.location.hash = '#/model/A/missing';
-  mount();
-  expect(await screen.findByRole('heading', { name: 'Model version not found' })).toBeInTheDocument();
-});
-it('renders a detail service outage with retry', async () => {
-  window.location.hash = '#/model/A/3.0.0';
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 503 })));
-  mount();
-  expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load data');
 });
 
 it('limits explicit model selection to two and restores all models', async () => {
@@ -142,15 +123,15 @@ it('pages the inventory, changes page size, jumps, and resets model filters', as
   await userEvent.click(screen.getByRole('button', { name: 'MODEL_00' }));
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1));
-  await userEvent.click(screen.getByRole('button', { name: 'All Results' }));
-  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(27));
-  expect(window.location.hash).not.toContain('model=');
+  expect(screen.queryByRole('button', { name: 'All Results' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Models' })).toHaveTextContent('MODEL_00');
+  expect(screen.getByRole('checkbox', { name: 'Include all versions' })).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-it('main-only mode disables detail links and returns direct detail routes to the catalog', async () => {
+it('returns retired routes to the catalog and keeps View Details inert', async () => {
   window.location.hash = '#/model/A/3.0.0/node/study?all=true';
-  mount(false);
+  mount();
   await screen.findByRole('article', { name: 'A version 3.0.0' });
   await waitFor(() => expect(window.location.hash).toBe('#/?all=true'));
   expect(screen.queryByRole('link', { name: 'View Details' })).not.toBeInTheDocument();
