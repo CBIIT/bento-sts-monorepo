@@ -1,0 +1,11 @@
+Notes: Service Versions
+project: mdb
+services:
+  frontend:
+    version: new-fe-svc.6
+  api:
+    version: main.43
+  fast_api:
+    version: 2.5.0.27
+  neo4j:
+    version: 4.4.44-community

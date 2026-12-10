@@ -1,0 +1,12 @@
+-e .
+aws-cdk-lib==2.150.0
+constructs>=10.0.0,<11.0.0
+configparser
+boto3
+jsii
+
+cdk-nag
+pytest
+pyyaml==6.0.1
+
+cdk-ec2-key-pair
