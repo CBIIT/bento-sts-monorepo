@@ -2,10 +2,10 @@ Notes: Service Versions
 project: mdb
 services:
   frontend:
-    version: development-3.0.0.2
+    version: development-3.0.0.5
   api:
     version: main.43
   fast_api:
-    version: 2.5.0.27
+    version: development-3.0.0.5
   neo4j:
     version: 4.4.44-community
