@@ -11,6 +11,7 @@ test('serves fictional landing inventory with card statistics', async () => {
   expect(response.headers.get('X-Mock-Data')).toBe('synthetic');
   const models = await response.json();
   expect(models).toHaveLength(27);
+  expect(models.every((model: { mock_release_date: string }) => /^\d{2}-\d{2}-\d{4}$/.test(model.mock_release_date))).toBe(true);
   expect(new Set(models.map((m: { name: string }) => m.name)).size).toBe(14);
   expect(models.find((m: { name: string }) => m.name === 'DEMO_EMPTY').counts).toEqual({ nodes: 0, properties: 0, relationships: 0 });
   expect(models.find((m: { name: string }) => m.name === 'DEMO_GENOMICS').counts).toEqual({ nodes: 10, properties: 62, relationships: 10 });

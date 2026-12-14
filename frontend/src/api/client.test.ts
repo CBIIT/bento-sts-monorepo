@@ -5,6 +5,31 @@ afterEach(() => vi.unstubAllGlobals());
 const record = (name: string, version: string, marked = false): Inventory[number] => ({ type: 'Model', name, version, nanoid: `${name}-${version}`, is_latest_version: marked, counts: { nodes: 0, properties: 2, relationships: 1 } });
 const inventory = [record('A','1.9'),record('A','1.10'),record('A','TBD'),record('B','1.0.0',true),record('B','2.0.0',true),record('B','3.0.0'),record('TEST','1.0.0')];
 describe('inventory adapter', () => {
+  it('sorts release dates chronologically before pagination with missing dates last', () => {
+    vi.stubGlobal('__USE_INTERNAL_MOCK__', true);
+    const rows = [
+      { ...record('A', '1.0.0'), mock_release_date: '01-05-2026' },
+      { ...record('B', '1.0.0'), mock_release_date: '12-31-2025' },
+      { ...record('C', '1.0.0'), mock_release_date: '02-30-2026' },
+      record('D', '1.0.0'),
+      { ...record('E', '1.0.0'), mock_release_date: '01-05-2026' },
+    ];
+    const input = { ...initialInput, sort: 'release_date' as const, limit: 0 };
+    expect(deriveCatalog(rows, input).items.map(card => card.model_id)).toEqual(['B', 'A', 'E', 'C', 'D']);
+    expect(deriveCatalog(rows, { ...input, direction: 'desc' }).items.map(card => card.model_id)).toEqual(['A', 'E', 'B', 'C', 'D']);
+    expect(deriveCatalog(rows, { ...input, skip: 1, limit: 1 }).items[0].model_id).toBe('A');
+    expect(inputFromHash(inputToHash(input))).toEqual(input);
+    vi.stubGlobal('__USE_INTERNAL_MOCK__', false);
+    expect(inputFromHash(inputToHash(input)).sort).toBe('short_name');
+  });
+  it('only displays synthetic release dates in mock mode', () => {
+    const rows = [{ ...record('DEMO', '1.0.0', true), mock_release_date: '11-18-2026' }];
+    vi.stubGlobal('__USE_INTERNAL_MOCK__', true);
+    expect(deriveCatalog(rows, initialInput).items[0].release_date).toBe('11-18-2026');
+    expect(deriveCatalog(inventory, initialInput).items.every(card => card.release_date === null)).toBe(true);
+    vi.stubGlobal('__USE_INTERNAL_MOCK__', false);
+    expect(deriveCatalog(rows, initialInput).items[0].release_date).toBeNull();
+  });
   it('selects highest marked or highest available and includes TEST', () => {
     const result = deriveCatalog(inventory, initialInput);
     expect(result.items.map(m => [m.model_id,m.version])).toEqual([['A','1.10'],['B','2.0.0'],['TEST','1.0.0']]);

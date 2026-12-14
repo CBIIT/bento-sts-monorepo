@@ -7,6 +7,29 @@ const response = [{ name: 'A', nanoid: 'A-3', version: '3.0.0', is_latest_versio
 const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
 beforeEach(() => { window.location.hash = '#/'; vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(response), { status: 200 })))); });
 afterEach(() => vi.unstubAllGlobals());
+it('toggles release-date sorting in mock mode and resets the page', async () => {
+  vi.stubGlobal('__USE_INTERNAL_MOCK__', true);
+  window.location.hash = '#/?all=true&skip=12';
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([
+    { ...response[0], mock_release_date: '01-05-2026' },
+    { ...response[1], mock_release_date: '12-31-2025' },
+  ]))));
+  mount();
+  await screen.findByRole('article', { name: 'A version 3.0.0' });
+  await userEvent.click(screen.getByRole('button', { name: 'Release Date' }));
+  expect(screen.getAllByRole('article')[0]).toHaveAttribute('aria-label', 'A version 2.0.0');
+  expect(window.location.hash).toContain('sort=release_date');
+  expect(window.location.hash).not.toContain('skip=');
+  await userEvent.click(screen.getByRole('button', { name: /Release Date, ascending/ }));
+  expect(screen.getAllByRole('article')[0]).toHaveAttribute('aria-label', 'A version 3.0.0');
+  expect(screen.getByRole('button', { name: /Release Date, descending/ })).toHaveAttribute('aria-pressed', 'true');
+});
+it('keeps release-date sorting disabled for the real API', async () => {
+  vi.stubGlobal('__USE_INTERNAL_MOCK__', false);
+  mount();
+  await screen.findByRole('article');
+  expect(screen.getByRole('button', { name: 'Release Date' })).toBeDisabled();
+});
 it('renders API-backed cards and current-version controls', async () => {
   mount();
   expect(screen.getByRole('heading', { name: 'Browse Models' })).toBeInTheDocument();
