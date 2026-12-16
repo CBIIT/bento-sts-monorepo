@@ -20,7 +20,7 @@
 .browse-sidebar .global-search{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .browse-sidebar .global-search .nav-item{height:21px;padding:0;width:204px}
 .browse-sidebar .global-search>:is(button,input){background:#fff;border:1px solid #41454799;border-radius:40px;min-height:38px;width:191px;font:400 14px/18px Inter,Arial,sans-serif;color:#414547;opacity:1}
-.browse-sidebar .global-search>input{appearance:none;-webkit-appearance:none;padding:9px 16px;text-align:center;min-width:0;max-width:calc(100% - 32px)}
+.browse-sidebar .global-search>input{appearance:none;-webkit-appearance:none;padding:9px 5px;text-align:center;min-width:0;max-width:calc(100% - 32px)}
 .browse-sidebar .global-search>input::placeholder{color:#63676b;opacity:1}
 .landing-layout:has(.is-collapsed){grid-template-columns:88px minmax(0,1fr)}
 .browse-sidebar.is-collapsed .nav-item>span,.browse-sidebar.is-collapsed .nav-caption,.browse-sidebar.is-collapsed .global-search>:is(button,input){display:none}
@@ -50,7 +50,8 @@
 .browse-header .result-summary{color:#414547;white-space:nowrap;font-size:17px}
 .browse-header .result-summary strong{color:#4862cc;font-family:Outfit,Arial,sans-serif;margin-right:6px}
 .model-picker{font-family:Inter,sans-serif}
-.model-picker-button{height:50px;min-height:50px;line-height:16px;color:#2b3037;padding-right:50px}
+/* Keep descenders inside the clipped text span without changing the control size. */
+.model-picker-button{height:50px;min-height:50px;line-height:24px;color:#2b3037;padding-right:50px}
 .model-picker-icon{position:absolute;right:12px;top:9px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .model-picker-button>.model-picker-icon{overflow:visible}
 .model-picker-icon>img{display:block}

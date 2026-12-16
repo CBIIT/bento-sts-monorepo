@@ -3,6 +3,71 @@ import { test, expect, model } from './fixtures';
 const names = { ALPHA: 'Example Alpha Model', BETA: 'Example Beta Model', GAMMA: 'Example Gamma Model' };
 test.use({ scenario: { inventory: Object.entries(names).flatMap(([id, name]) => [model(id, '2.0.0', true, name), model(id, '1.0.0', false, name)]) } });
 
+test('DATATEAM-846: selector descenders and the full search placeholder remain visible', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/#/');
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const trigger = page.getByRole('button', { name: 'Models', exact: true });
+  const search = page.getByRole('searchbox', { name: 'Global Search', exact: true });
+  await expect(search).toBeVisible();
+  await expect(search).toHaveAttribute('placeholder', /\S/);
+  await expect(trigger.locator('span').first()).toHaveText(/\S/);
+  const session = await page.context().newCDPSession(page);
+  const { root } = await session.send('DOM.getDocument');
+  const { nodeId } = await session.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'input[aria-label="Global Search"]' });
+  const { node } = await session.send('DOM.describeNode', { nodeId, depth: -1, pierce: true });
+  // Chromium reserves space for its native search decoration, even when disabled.
+  // Measure the real editing viewport rather than guessing from input padding.
+  const pending = [node];
+  let editorBackendId: number | undefined;
+  while (pending.length) {
+    const current = pending.pop()!;
+    const attributes = current.attributes ?? [];
+    const idIndex = attributes.indexOf('id');
+    if (idIndex >= 0 && attributes[idIndex + 1] === 'editing-view-port') {
+      editorBackendId = current.backendNodeId;
+      break;
+    }
+    pending.push(...(current.children ?? []), ...(current.shadowRoots ?? []));
+  }
+  expect(editorBackendId, 'native search editing viewport exists').toBeDefined();
+
+  for (const width of [1440, 1700]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const placeholder = await search.evaluate(input => {
+      if (!(input instanceof HTMLInputElement)) throw new Error('Expected a search input');
+      const style = getComputedStyle(input);
+      const placeholderStyle = getComputedStyle(input, '::placeholder');
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d')!;
+      context.font = `${placeholderStyle.fontWeight} ${placeholderStyle.fontSize} ${placeholderStyle.fontFamily}`;
+      context.letterSpacing = placeholderStyle.letterSpacing;
+      return {
+        textWidth: context.measureText(input.placeholder).width,
+        availableWidth: input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+      };
+    });
+    const { model: editor } = await session.send('DOM.getBoxModel', { backendNodeId: editorBackendId! });
+    const availableWidth = Math.min(placeholder.availableWidth, editor.content[2] - editor.content[0]);
+    expect(placeholder.textWidth, `placeholder fits at ${width}px`).toBeLessThanOrEqual(availableWidth);
+    for (const expanded of [false, true]) {
+      if (expanded) await trigger.click();
+      const textFits = await trigger.locator('span').first().evaluate(element => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const text = range.getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+        return text.top >= box.top && text.bottom <= box.bottom && text.width <= box.width;
+      });
+      expect(textFits, `selector glyphs fit at ${width}px, expanded=${expanded}`).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+  }
+  await session.detach();
+});
+
 test('Figma model selector supports two selections, reload, keyboard dismissal and reset', async ({ page }) => {
   await page.goto('/#/');
   await expect(page.getByRole('article').first()).toBeVisible();
