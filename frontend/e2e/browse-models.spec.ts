@@ -67,7 +67,7 @@ test('rapid changes resolve to the final selection with API responses', async ({
   await openModels(page);
   await page.getByRole('button', { name: 'A', exact: true }).click();
   await expectCards(page, allNames.slice(0, 3));
-  await expect(page.locator('.result-summary')).toHaveText('1 Models3 Model versions');
+  await expect(page.locator('.result-summary')).toHaveText('1 Model3 Model versions');
 });
 
 test('fault injection: HTTP 503 is an error, then retry restores the inventory', async ({ page }) => {

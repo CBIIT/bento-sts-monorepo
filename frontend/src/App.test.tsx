@@ -31,12 +31,16 @@ it('keeps release-date sorting disabled for the real API', async () => {
   expect(screen.getByRole('button', { name: 'Release Date' })).toBeDisabled();
 });
 it('renders API-backed cards and current-version controls', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify([response[0]])))));
   mount();
   expect(screen.getByRole('heading', { name: 'Browse Models' })).toBeInTheDocument();
   const card = await screen.findByRole('article', { name: 'A version 3.0.0' });
   expect(within(card).getByText('Nodes')).toBeInTheDocument();
   expect(within(card).getByRole('button', { name: 'View Details' })).toHaveAttribute('aria-disabled', 'true');
   expect(screen.getByRole('checkbox', { name: 'Include all versions' })).not.toBeChecked();
+  expect(document.querySelector('.result-summary')).toHaveTextContent(/^1 Current Model$/);
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Include all versions' }));
+  expect(document.querySelector('.result-summary')).toHaveTextContent(/^1 Model1 Model version$/);
 });
 it('includes older versions without refetching inventory', async () => {
   mount(); await screen.findByRole('article');
@@ -119,8 +123,7 @@ it('uses full names in cards and keeps model and version counts together', async
   expect(card).toHaveClass('is-current');
   await userEvent.click(screen.getByRole('checkbox', { name: 'Include all versions' }));
   expect(await screen.findByRole('article', { name: 'A version 2.0.0' })).toHaveClass('is-historical');
-  expect(document.querySelector('.result-summary')).toHaveTextContent('1 Models');
-  expect(document.querySelector('.result-summary')).toHaveTextContent('2 Model versions');
+  expect(document.querySelector('.result-summary')).toHaveTextContent(/^1 Model2 Model versions$/);
 });
 
 it('pages the inventory, changes page size, jumps, and resets model filters', async () => {
