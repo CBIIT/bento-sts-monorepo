@@ -124,3 +124,8 @@ Previously agreed data policies remain: include TEST models; choose the highest
 marked version or highest available if none is marked; count stored entities per
 model/version; do not invent release dates. The earlier Global Search Cypher/API
 examples were proposals, not an approved or implemented search contract.
+
+## [DATATEAM-846](https://tracker.nci.nih.gov/browse/DATATEAM-846): text clipping
+
+- Show model selector text without clipping descenders such as `y` and `p`.
+- Show the full `Search all of MDB-STS` placeholder in the expanded sidebar, including the final `S`.
