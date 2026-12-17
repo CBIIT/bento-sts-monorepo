@@ -9,7 +9,7 @@ import logging
 import tempfile
 from pathlib import Path
 from threading import RLock
-from uuid import uuid4
+from uuid import UUID, uuid4
 from functools import wraps
 from neo4j import GraphDatabase
 from dotenv import load_dotenv
@@ -65,10 +65,11 @@ class MDBReader(object):
             maxsize=int(os.environ.get("STS_CACHE_MAXSIZE", 4096)),
             ttl=int(os.environ.get("STS_CACHE_TTL", 28800)),
         )
-        self._cache_generation_file = Path(os.environ.get(
-            "STS_CACHE_GENERATION_FILE",
-            str(Path(tempfile.gettempdir()) / "sts-cache.generation"),
-        ))
+        marker_path = os.environ.get("STS_CACHE_GENERATION_FILE")
+        self._cache_generation_file = (
+            Path(marker_path) if marker_path is not None
+            else Path(tempfile.gettempdir()) / "sts-cache.generation"
+        )
         self._cache_lock = RLock()
         self._cache_generation = None
         try:
@@ -117,9 +118,19 @@ class MDBReader(object):
     def _sync_cache_generation(self):
         # Called under the local lock; workers share the marker, not the cache.
         try:
-            generation = self._cache_generation_file.read_text(encoding="ascii")
-        except FileNotFoundError:
-            generation = None
+            try:
+                generation = self._cache_generation_file.read_text(encoding="ascii")
+            except FileNotFoundError:
+                # Establish a unique generation before caching, including after
+                # temporary-directory cleanup. Publication remains atomic.
+                self.clear_cache()
+                generation = self._cache_generation_file.read_text(encoding="ascii")
+            UUID(generation)
+        except (OSError, ValueError) as exc:
+            _cache_log.warning("mdb cache marker unavailable; bypassing cache: %s", exc)
+            # A distinct token on every failure clears existing entries and
+            # prevents an in-flight query from being stored while unsynchronized.
+            generation = object()
         if generation != self._cache_generation:
             self._cache.clear()
             self._cache_generation = generation

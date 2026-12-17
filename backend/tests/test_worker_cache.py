@@ -146,13 +146,63 @@ def test_clear_failure_does_not_report_success_local(marker):
     assert list(marker.parent.iterdir()) == []
 
 
-def test_marker_read_failure_does_not_serve_cached_data_local(marker):
+def test_configured_marker_does_not_resolve_tempdir_local(marker):
+    with patch('bento_sts.mdb.tempfile.gettempdir', side_effect=FileNotFoundError):
+        assert make_reader()._cache_generation_file == marker
+
+
+def test_deleted_marker_invalidates_idle_worker_local(marker):
+    reader, other = make_reader(), make_reader()
+    reader._execute_query = lambda *args, **kwargs: ['old']
+    reader.get_with_statement('query')
+    other.clear_cache()
+    marker.unlink()
+    with patch.object(reader, '_execute_query', return_value=['new']) as execute:
+        assert reader.get_with_statement('query') == ['new']
+        assert reader.get_with_statement('query') == ['new']
+        assert execute.call_count == 1
+
+
+@pytest.mark.parametrize('failure', [PermissionError('denied'), OSError('I/O error')])
+def test_marker_read_failure_does_not_serve_cached_data_local(marker, failure):
     reader = make_reader()
     reader._execute_query = lambda *args, **kwargs: ['old']
     reader.get_with_statement('query')
-    with patch('pathlib.Path.read_text', side_effect=PermissionError):
-        with pytest.raises(PermissionError):
-            reader.get_with_statement('query')
+    with patch('pathlib.Path.read_text', side_effect=failure):
+        with patch.object(reader, '_execute_query', return_value=['new']) as execute:
+            assert reader.get_with_statement('query') == ['new']
+            assert reader.get_with_statement('query') == ['new']
+            assert execute.call_count == 2
+            assert not reader._cache
+
+
+@pytest.mark.parametrize('content', [b'\xff', b'not-a-generation', b''])
+def test_malformed_marker_bypasses_cache_local(marker, content):
+    reader = make_reader()
+    reader._execute_query = lambda *args, **kwargs: ['old']
+    reader.get_with_statement('query')
+    marker.write_bytes(content)
+    with patch.object(reader, '_execute_query', return_value=['new']) as execute:
+        assert reader.get_with_statement('query') == ['new']
+        assert reader.get_with_statement('query') == ['new']
+        assert execute.call_count == 2
+        assert not reader._cache
+    reader.clear_cache()
+    with patch.object(reader, '_execute_query', return_value=['recovered']) as execute:
+        assert reader.get_with_statement('query') == ['recovered']
+        assert reader.get_with_statement('query') == ['recovered']
+        assert execute.call_count == 1
+
+
+def test_missing_unwritable_marker_bypasses_cache_local(marker):
+    reader = make_reader()
+    with patch('bento_sts.mdb.os.replace', side_effect=PermissionError):
+        with patch.object(reader, '_execute_query', return_value=['new']) as execute:
+            assert reader.get_with_statement('query') == ['new']
+            assert reader.get_with_statement('query') == ['new']
+            assert execute.call_count == 2
+            assert not reader._cache
+    assert not marker.exists()
 
 
 def test_cache_hits_parameters_empty_and_errors_local(marker):
