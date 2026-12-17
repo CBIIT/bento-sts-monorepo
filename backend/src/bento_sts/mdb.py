@@ -6,6 +6,10 @@ Class to instantiate a connection and query an MDB in a Neo4j database.
 
 import os
 import logging
+import tempfile
+from pathlib import Path
+from threading import RLock
+from uuid import uuid4
 from functools import wraps
 from neo4j import GraphDatabase
 from dotenv import load_dotenv
@@ -61,6 +65,12 @@ class MDBReader(object):
             maxsize=int(os.environ.get("STS_CACHE_MAXSIZE", 4096)),
             ttl=int(os.environ.get("STS_CACHE_TTL", 28800)),
         )
+        self._cache_generation_file = Path(os.environ.get(
+            "STS_CACHE_GENERATION_FILE",
+            str(Path(tempfile.gettempdir()) / "sts-cache.generation"),
+        ))
+        self._cache_lock = RLock()
+        self._cache_generation = None
         try:
             self.driver = GraphDatabase.driver(
                 self.uri, auth=(self.user, self.password)
@@ -89,17 +99,45 @@ class MDBReader(object):
                           If False, returns empty list when no results found.
         """
         key = (qry, tuple(sorted(parms.items())), raise_on_empty)
-        if key in self._cache:
-            preview = qry.split("\n")[0].strip()[:60]
-            parms_str = f" parms={parms}" if parms else ""
-            _cache_log.info("mdb cache HIT  [size=%d] query='%s'%s", len(self._cache), preview, parms_str)
-            return self._cache[key]
+        with self._cache_lock:
+            generation = self._sync_cache_generation()
+            if key in self._cache:
+                preview = qry.split("\n")[0].strip()[:60]
+                parms_str = f" parms={parms}" if parms else ""
+                _cache_log.info("mdb cache HIT  [size=%d] query='%s'%s", len(self._cache), preview, parms_str)
+                return self._cache[key]
+
         result = self._execute_query(qry, parms, raise_on_empty=raise_on_empty)
-        self._cache[key] = result
+        with self._cache_lock:
+            # Do not cache a query that started before invalidation.
+            if self._sync_cache_generation() == generation:
+                self._cache[key] = result
         return result
 
+    def _sync_cache_generation(self):
+        # Called under the local lock; workers share the marker, not the cache.
+        try:
+            generation = self._cache_generation_file.read_text(encoding="ascii")
+        except FileNotFoundError:
+            generation = None
+        if generation != self._cache_generation:
+            self._cache.clear()
+            self._cache_generation = generation
+        return generation
+
     def clear_cache(self):
-        """Invalidate all cached query results."""
-        count = len(self._cache)
-        self._cache.clear()
-        _cache_log.info("mdb cache cleared (%d entries evicted)", count)
+        """Invalidate all workers sharing the marker before their next cache use."""
+        with self._cache_lock:
+            marker = self._cache_generation_file
+            stream = tempfile.NamedTemporaryFile(
+                mode="w", encoding="ascii", dir=marker.parent, delete=False,
+            )
+            try:
+                with stream:
+                    stream.write(uuid4().hex)
+                os.replace(stream.name, marker)  # Publish atomically, or fail.
+            finally:
+                Path(stream.name).unlink(missing_ok=True)
+            count = len(self._cache)
+            self._cache.clear()
+            _cache_log.info("mdb cache cleared (%d local entries evicted)", count)
