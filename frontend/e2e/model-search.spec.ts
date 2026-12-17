@@ -65,7 +65,7 @@ test('mapped model cards show full names and distinguish current and historical 
   await expect(historical).toBeVisible();
   await expect(historical.locator('.current-badge')).toHaveCount(0);
   await expect(historical).toHaveCSS('background-color', 'rgb(43, 48, 55)');
-  await expect(page.locator('.result-summary')).toContainText('1 Models');
+  await expect(page.locator('.result-summary')).toContainText('1 Model');
   await expect(page.locator('.version-count')).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('historical-card.png') });
   for (const width of [768, 375, 320]) {
