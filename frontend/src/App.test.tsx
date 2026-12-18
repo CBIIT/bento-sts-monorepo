@@ -130,21 +130,22 @@ it('pages the inventory, changes page size, jumps, and resets model filters', as
   const rows = Array.from({ length: 27 }, (_, index) => ({ ...response[0], name: `MODEL_${String(index).padStart(2, '0')}`, nanoid: `model-${index}` }));
   vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(rows)))));
   mount();
+  const top = () => within(screen.getByRole('navigation', { name: 'Model pages' }));
   await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(12));
-  expect(screen.getByRole('button', { name: 'First page' })).toBeDisabled();
-  await userEvent.click(screen.getByRole('button', { name: 'Last page' }));
+  expect(top().getByRole('button', { name: 'First page' })).toBeDisabled();
+  await userEvent.click(top().getByRole('button', { name: 'Last page' }));
   await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(3));
-  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
-  const page = screen.getByRole('textbox', { name: 'Page number' });
+  expect(top().getByRole('button', { name: 'Next page' })).toBeDisabled();
+  const page = top().getByRole('textbox', { name: 'Page number' });
   await userEvent.clear(page); await userEvent.type(page, '2{Enter}');
   await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(12));
   expect(window.location.hash).toContain('skip=12');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Cards per page' }), '24');
+  await userEvent.selectOptions(top().getByRole('combobox', { name: 'Cards per page' }), '24');
   await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(24));
   expect(window.location.hash).toContain('limit=24');
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Cards per page' }), '0');
+  await userEvent.selectOptions(top().getByRole('combobox', { name: 'Cards per page' }), '0');
   await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(27));
-  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  expect(top().getByRole('button', { name: 'Next page' })).toBeDisabled();
   await userEvent.click(screen.getByRole('button', { name: 'Models' }));
   await userEvent.click(screen.getByRole('button', { name: 'MODEL_00' }));
   await userEvent.keyboard('{Escape}');
@@ -169,4 +170,47 @@ it('returns retired routes to the catalog and keeps View Details inert', async (
   expect(window.location.hash).toBe('#/?all=true');
   expect(screen.getByRole('heading', { name: 'Browse Models' })).toBeInTheDocument();
   expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+
+it('keeps top and bottom pagers synchronized through navigation, page sizes and filters', async () => {
+  const rows = Array.from({ length: 27 }, (_, index) => ({ ...response[0], name: `MODEL_${String(index).padStart(2, '0')}`, nanoid: `model-${index}` }));
+  vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(rows)))));
+  mount();
+  await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(12));
+  const top = () => within(screen.getByRole('navigation', { name: 'Model pages' }));
+  const bottom = () => within(screen.getByRole('navigation', { name: 'Bottom model pages' }));
+  const expectSynchronized = (page: string, size: string, first: boolean, last: boolean) => {
+    for (const pager of [top(), bottom()]) {
+      expect(pager.getByRole('textbox', { name: 'Page number' })).toHaveValue(page);
+      expect(pager.getByRole('combobox', { name: 'Cards per page' })).toHaveValue(size);
+      for (const name of ['First page', 'Previous page']) expect(pager.getByRole('button', { name })).toHaveProperty('disabled', first);
+      for (const name of ['Next page', 'Last page']) expect(pager.getByRole('button', { name })).toHaveProperty('disabled', last);
+    }
+  };
+  expectSynchronized('1', '12', true, false);
+  await userEvent.click(bottom().getByRole('button', { name: 'Next page' }));
+  expectSynchronized('2', '12', false, false);
+  expect(screen.getAllByRole('article')[0]).toHaveAttribute('aria-label', 'MODEL_12 version 3.0.0');
+  await userEvent.click(top().getByRole('button', { name: 'Last page' }));
+  expectSynchronized('3', '12', false, true);
+  expect(screen.getAllByRole('article')).toHaveLength(3);
+  await userEvent.click(bottom().getByRole('button', { name: 'Previous page' }));
+  expectSynchronized('2', '12', false, false);
+  await userEvent.click(top().getByRole('button', { name: 'First page' }));
+  expectSynchronized('1', '12', true, false);
+  const jump = bottom().getByRole('textbox', { name: 'Page number' });
+  await userEvent.clear(jump);
+  await userEvent.type(jump, '3{Enter}');
+  expectSynchronized('3', '12', false, true);
+  for (const size of ['24', '48', '96', '0', '12']) {
+    await userEvent.selectOptions(bottom().getByRole('combobox', { name: 'Cards per page' }), size);
+    expectSynchronized('1', size, true, ['48', '96', '0'].includes(size));
+    expect(screen.getAllByRole('article')).toHaveLength(size === '0' ? 27 : Math.min(27, Number(size)));
+  }
+  await userEvent.click(bottom().getByRole('button', { name: 'Last page' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Models' }));
+  await userEvent.click(screen.getByRole('button', { name: 'MODEL_00' }));
+  expectSynchronized('1', '12', true, true);
+  expect(screen.getAllByRole('article')).toHaveLength(1);
 });

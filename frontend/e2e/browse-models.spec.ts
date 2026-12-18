@@ -162,7 +162,7 @@ test.describe('pagination', () => {
     const firstPage = Array.from({ length: 12 }, (_, index) => `A version ${51 - index}.0.0`);
     await expectCards(page, firstPage);
     await expect(page.locator('.result-summary')).toHaveText('2 Models53 Model versions');
-    const pagination = page.getByRole('navigation', { name: 'Model pages' });
+    const pagination = page.getByRole('navigation', { name: 'Model pages', exact: true });
     const pageNumber = pagination.getByRole('textbox', { name: 'Page number' });
     await expect(pagination.getByRole('combobox', { name: 'Cards per page' })).toHaveValue('12');
     await expect(pageNumber).toHaveValue('1');
