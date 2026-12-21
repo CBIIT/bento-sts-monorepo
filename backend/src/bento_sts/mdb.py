@@ -67,8 +67,7 @@ class MDBReader(object):
         )
         marker_path = os.environ.get("STS_CACHE_GENERATION_FILE")
         self._cache_generation_file = (
-            Path(marker_path) if marker_path is not None
-            else Path(tempfile.gettempdir()) / "sts-cache.generation"
+            Path(marker_path) if marker_path else None
         )
         self._cache_lock = RLock()
         self._cache_generation = None
@@ -115,19 +114,27 @@ class MDBReader(object):
                 self._cache[key] = result
         return result
 
+    def _get_cache_generation_file(self):
+        # Resolve on demand; bypass cache on failure and retry later.
+        if self._cache_generation_file is None:
+            self._cache_generation_file = Path(tempfile.gettempdir()) / "sts-cache.generation"
+        return self._cache_generation_file
+
     def _sync_cache_generation(self):
         # Called under the local lock; workers share the marker, not the cache.
         try:
+            marker = self._get_cache_generation_file()
             try:
-                generation = self._cache_generation_file.read_text(encoding="ascii")
+                generation = marker.read_text(encoding="ascii")
             except FileNotFoundError:
                 # Establish a unique generation before caching, including after
                 # temporary-directory cleanup. Publication remains atomic.
                 self.clear_cache()
-                generation = self._cache_generation_file.read_text(encoding="ascii")
+                generation = marker.read_text(encoding="ascii")
             UUID(generation)
         except (OSError, ValueError) as exc:
-            _cache_log.warning("mdb cache marker unavailable; bypassing cache: %s", exc)
+            if self._cache_generation is None or isinstance(self._cache_generation, str):
+                _cache_log.warning("mdb cache marker unavailable; bypassing cache: %s", exc)
             # A distinct token on every failure clears existing entries and
             # prevents an in-flight query from being stored while unsynchronized.
             generation = object()
@@ -139,7 +146,7 @@ class MDBReader(object):
     def clear_cache(self):
         """Invalidate all workers sharing the marker before their next cache use."""
         with self._cache_lock:
-            marker = self._cache_generation_file
+            marker = self._get_cache_generation_file()
             stream = tempfile.NamedTemporaryFile(
                 mode="w", encoding="ascii", dir=marker.parent, delete=False,
             )

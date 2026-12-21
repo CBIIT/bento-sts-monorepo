@@ -151,6 +151,47 @@ def test_configured_marker_does_not_resolve_tempdir_local(marker):
         assert make_reader()._cache_generation_file == marker
 
 
+@pytest.mark.parametrize('configured_path', [None, ''])
+def test_default_marker_tempdir_failure_and_recovery_local(tmp_path, monkeypatch, configured_path):
+    if configured_path is None:
+        monkeypatch.delenv('STS_CACHE_GENERATION_FILE', raising=False)
+    else:
+        monkeypatch.setenv('STS_CACHE_GENERATION_FILE', configured_path)
+    with patch('bento_sts.mdb.tempfile.gettempdir', side_effect=FileNotFoundError('no writable tempdir')):
+        reader = make_reader()
+        with patch.object(reader, '_execute_query', return_value=['new']) as execute:
+            assert reader.get_with_statement('query') == ['new']
+            assert reader.get_with_statement('query') == ['new']
+            assert execute.call_count == 2
+            assert not reader._cache
+        with pytest.raises(FileNotFoundError):
+            reader.clear_cache()
+    with patch('bento_sts.mdb.tempfile.gettempdir', return_value=str(tmp_path)):
+        reader.clear_cache()
+        assert (tmp_path / 'sts-cache.generation').is_file()
+        with patch.object(reader, '_execute_query', return_value=['recovered']) as execute:
+            assert reader.get_with_statement('query') == ['recovered']
+            assert reader.get_with_statement('query') == ['recovered']
+            assert execute.call_count == 1
+
+
+def test_marker_failure_warns_once_per_outage_local(marker, caplog):
+    reader = make_reader()
+    with patch.object(reader, '_execute_query', return_value=['new']) as execute:
+        # Verify both initial failure and failure after a successful recovery.
+        for outage in range(2):
+            with patch('pathlib.Path.read_text', side_effect=PermissionError('denied')):
+                for _ in range(3):
+                    assert reader.get_with_statement('query') == ['new']
+                assert not reader._cache
+            warnings = [record for record in caplog.records
+                        if 'marker unavailable' in record.getMessage()]
+            assert len(warnings) == outage + 1
+            assert reader.get_with_statement('query') == ['new']
+            assert reader.get_with_statement('query') == ['new']
+        assert execute.call_count == 8
+
+
 def test_deleted_marker_invalidates_idle_worker_local(marker):
     reader, other = make_reader(), make_reader()
     reader._execute_query = lambda *args, **kwargs: ['old']
