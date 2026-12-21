@@ -8,9 +8,10 @@ WORKDIR /app
 
 # Fix OpenSSL CVEs (CVE-2026-31790, CVE-2026-2673) via apk upgrade -> openssl>=3.5.6-r0
 # Fix curl CVE-2026-3805 (use-after-free in SMB reuse) from Alpine edge -> curl>=8.19.0
+# Fix util-linux CVE-2026-13595 via libuuid>=2.42.2
 RUN apk update && apk upgrade --no-cache && \
     apk add --no-cache 'openssl>=3.5.6' && \
-    apk add --no-cache -X https://dl-cdn.alpinelinux.org/alpine/edge/main 'curl>=8.19.0'
+    apk add --no-cache -X https://dl-cdn.alpinelinux.org/alpine/edge/main 'curl>=8.19.0' 'libuuid>=2.42.2'
 
 # Replace pip with uv and remove pip to eliminate PRISMA-2022-0168
 RUN pip install --no-cache-dir uv && \
