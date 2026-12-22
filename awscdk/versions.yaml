@@ -6,6 +6,6 @@ services:
   api:
     version: main.43
   fast_api:
-    version: development-3.0.0.9
+    version: 2.5.1.1
   neo4j:
     version: 4.4.44-community
