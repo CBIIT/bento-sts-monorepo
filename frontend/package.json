@@ -11,9 +11,7 @@
     "lint": "eslint src vite.config.ts",
     "test": "vitest run --config vite.config.ts",
     "generate:api": "node scripts/generate-api.mjs",
-    "test:e2e": "playwright test --config playwright.browse.config.ts",
-    "build:preview": "npm run build && npm run preview -- --open",
-    "test:e2e:backend": "playwright test --config playwright.backend.config.ts"
+    "build:preview": "npm run build && npm run preview -- --open"
   },
   "dependencies": {
     "@tanstack/react-query": "5.83.0",
