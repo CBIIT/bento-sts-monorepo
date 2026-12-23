@@ -38,7 +38,7 @@
                 "type": "null"
               }
             ],
-            "description": "Full model name from MDB, or a verified server-side fallback; null when unknown.",
+            "description": "Full model name stored in MDB; null when unavailable.",
             "title": "Full Name"
           },
           "handle": {
@@ -129,7 +129,7 @@
                 "type": "null"
               }
             ],
-            "description": "Full model name from MDB, or a verified server-side fallback; null when unknown.",
+            "description": "Full model name stored in MDB; null when unavailable.",
             "title": "Full Name"
           },
           "handle": {
@@ -280,9 +280,6 @@
           },
           "422": {
             "description": "Bad parameters (skip or limit?)"
-          },
-          "503": {
-            "description": "Model inventory unavailable (include_counts only)."
           }
         },
         "summary": "Get info on available models",
