@@ -1,6 +1,5 @@
 import type { components } from './schema';
-// Synthetic display metadata is local to MSW; it is not part of the backend contract.
-export type Inventory = (components['schemas']['ModelWithCounts'] & { mock_release_date?: string })[];
+export type Inventory = components['schemas']['ModelWithCounts'][];
 export type Card = { model_id: string; version_id: string; short_name: string; display_name: string; version: string; is_current: boolean; release_date: string | null; external_url?: string; counts: Inventory[number]['counts'] };
 export type Catalog = { items: Card[]; counts: { models: number; model_versions: number }; page: { skip: number; limit: number; total: number }; available_models: { model_id: string; short_name: string; display_name: string }[] };
 export type CatalogInput = { search?: string; all: boolean; models: string[] | null; sort: 'short_name' | 'version' | 'release_date'; direction: 'asc' | 'desc'; skip: number; limit: number };
@@ -52,16 +51,6 @@ export function compareVersions(a: string, b: string): number {
   } else if (!!left !== !!right) return left ? 1 : -1;
   return names(a, b);
 }
-// Parse the mock display format explicitly; never rely on locale-dependent Date parsing.
-function releaseDateKey(model: Inventory[number]): number | null {
-  if (!__USE_INTERNAL_MOCK__ || !model.mock_release_date) return null;
-  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(model.mock_release_date);
-  if (!match) return null;
-  const [, month, day, year] = match.map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-    ? date.getTime() : null;
-}
 export function deriveCatalog(inventory: Inventory, input: CatalogInput): Catalog {
   const grouped = new Map<string, Inventory>();
   for (const model of inventory) grouped.set(model.name!, [...(grouped.get(model.name!) || []), model]);
@@ -77,19 +66,13 @@ export function deriveCatalog(inventory: Inventory, input: CatalogInput): Catalo
   const eligible = inventory.filter(m => (selected === null || selected.includes(m.name!)) && (input.all || current.has(m.nanoid!)));
   const direction = input.direction === 'asc' ? 1 : -1;
   eligible.sort((a, b) => {
-    if (input.sort === 'release_date' && __USE_INTERNAL_MOCK__) {
-      const left = releaseDateKey(a), right = releaseDateKey(b);
-      // Missing or invalid dates stay last in either direction.
-      const order = left === null ? (right === null ? 0 : 1) : right === null ? -1 : (left - right) * direction;
-      return order || names(a.name!, b.name!) || -compareVersions(a.version!, b.version!) || lexical(a.nanoid!, b.nanoid!);
-    }
     return input.sort === 'version'
       ? compareVersions(a.version!, b.version!) * direction || names(a.name!, b.name!) || lexical(a.nanoid!, b.nanoid!)
       : names(a.name!, b.name!) * direction || -compareVersions(a.version!, b.version!) || -lexical(a.nanoid!, b.nanoid!);
   });
   const skip = input.limit === 0 ? 0 : Math.min(input.skip, Math.max(0, Math.ceil(eligible.length / input.limit) - 1) * input.limit);
   return {
-    items: eligible.slice(skip, input.limit === 0 ? undefined : skip + input.limit).map(m => ({ model_id: m.name!, version_id: m.nanoid!, short_name: m.name!, display_name: m.full_name?.trim() || m.name!, version: m.version!, is_current: current.has(m.nanoid!), release_date: __USE_INTERNAL_MOCK__ ? m.mock_release_date ?? null : null, external_url: safeExternalUrl(m.repository), counts: m.counts })),
+    items: eligible.slice(skip, input.limit === 0 ? undefined : skip + input.limit).map(m => ({ model_id: m.name!, version_id: m.nanoid!, short_name: m.name!, display_name: m.full_name?.trim() || m.name!, version: m.version!, is_current: current.has(m.nanoid!), release_date: null, external_url: safeExternalUrl(m.repository), counts: m.counts })),
     counts: { models: new Set(eligible.map(m => m.name)).size, model_versions: eligible.length },
     page: { skip, limit: input.limit, total: eligible.length }, available_models: options,
   };
@@ -104,7 +87,7 @@ export function inputFromHash(hash: string): CatalogInput {
     all: params.get('all') === 'true',
     ...(params.get('q') ? { search: params.get('q')! } : {}),
     models: params.get('none') === 'true' ? [] : params.has('model') ? [...new Set(params.getAll('model'))].sort() : null,
-    sort: params.get('sort') === 'release_date' && __USE_INTERNAL_MOCK__ ? 'release_date' : params.get('sort') === 'version' ? 'version' : 'short_name',
+    sort: params.get('sort') === 'version' ? 'version' : 'short_name',
     direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
     limit,
     skip: limit !== 0 && Number.isSafeInteger(offset) && offset >= 0 ? offset : 0,

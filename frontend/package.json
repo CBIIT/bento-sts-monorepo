@@ -13,7 +13,7 @@
     "generate:api": "node scripts/generate-api.mjs",
     "test:e2e": "playwright test --config playwright.browse.config.ts",
     "build:preview": "npm run build && npm run preview -- --open",
-    "test:e2e:mock": "playwright test --config playwright.mock.config.ts"
+    "test:e2e:backend": "playwright test --config playwright.backend.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "5.83.0",
@@ -37,7 +37,6 @@
     "eslint-plugin-react-refresh": "0.4.20",
     "globals": "16.5.0",
     "jsdom": "26.1.0",
-    "msw": "2.15.0",
     "openapi-typescript": "7.13.0",
     "typescript": "5.8.3",
     "typescript-eslint": "8.73.0",
