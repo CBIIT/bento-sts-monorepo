@@ -1,5 +1,6 @@
 [project]
 name = "bento-sts"
+# TODO: Bump to 3.0.0 once the migration is complete; keep 2.6.0 until then.
 version = "2.6.0"
 description = "FastAPI implementation of Simple Terminology Service"
 readme = "README.md"
