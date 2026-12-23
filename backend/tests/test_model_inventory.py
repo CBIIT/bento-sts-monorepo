@@ -1,6 +1,7 @@
 """HTTP contract checks; real Cypher verification is run separately against Neo4j."""
 import pytest
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
 from bento_sts.sts import app
 from bento_sts import dependencies
 from bento_sts.pymodels import Model
@@ -82,14 +83,45 @@ def test_data_failure_is_not_zero(inventory, bad):
     if bad == 'null': reader.rows[0]['nodes'] = None
     if bad == 'fraction': reader.rows[0]['nodes'] = 1.5
     if bad == 'failure': reader.error = RuntimeError('secret database information')
-    with pytest.raises(RuntimeError if bad == 'failure' else ValueError):
-        client.get('/v2/models/?include_counts=true')
+    response = client.get('/v2/models/?include_counts=true')
+    assert response.status_code == 503
+    assert response.json() == {'detail': 'Model statistics unavailable.'}
+
+
+@pytest.mark.parametrize('field', ['name', 'version'])
+@pytest.mark.parametrize('value', [None, '', '   '])
+def test_counted_mode_rejects_missing_identity(inventory, field, value):
+    client, reader = inventory
+    reader.rows = [row()]
+    reader.rows[0]['model'][field] = value
+    response = client.get('/v2/models/?include_counts=true')
+    assert response.status_code == 503
+    assert response.json() == {'detail': 'Model statistics unavailable.'}
+    assert client.get('/v2/models/').json()[0][field] == value
+
+
+@pytest.mark.parametrize('query', ['', '?include_counts=false'])
+def test_default_query_errors_are_unchanged(inventory, query):
+    client, reader = inventory
+    reader.error = RuntimeError('original error')
+    with pytest.raises(RuntimeError, match='original error'):
+        client.get('/v2/models/' + query)
+
+
+@pytest.mark.parametrize('mode', ['false', 'true'])
+def test_reader_not_found_is_preserved(inventory, mode):
+    client, reader = inventory
+    reader.error = HTTPException(status_code=404, detail='Not found.')
+    response = client.get('/v2/models/?include_counts=' + mode)
+    assert response.status_code == 404
+    assert response.json() == {'detail': 'Not found.'}
 
 
 def test_openapi(inventory):
     client, _ = inventory
     schema = client.get('/openapi.json').json()
     operation = schema['paths']['/v2/models/']['get']
+    assert operation['responses']['503']['description'] == 'Model statistics unavailable.'
     assert any(p['name'] == 'include_counts' and p['schema']['default'] is False for p in operation['parameters'])
     assert 'counts' in schema['components']['schemas']['ModelWithCounts']['required']
     assert 'counts' not in schema['components']['schemas']['ModelInfo']['properties']

@@ -45,20 +45,29 @@ DEFAULT_INVENTORY = 'MATCH (n0:model) RETURN n0 as model'
         200: {"description": "Successful Response"},
         404: {"description": "Not found."},
         422: {"description": "Bad parameters (skip or limit?)"},
+        503: {"description": "Model statistics unavailable."},
     },
 )
 def models_get(request: Request, include_counts: bool = False) -> List[ModelWithCounts | ModelInfo]:
-    rows = request.state.mdb.get_with_statement(
-        COUNTED_INVENTORY if include_counts else DEFAULT_INVENTORY, {}
-    )
-    response_model = ModelWithCounts if include_counts else ModelInfo
-    models = []
-    for row in rows:
-        props = dict(row['model'].items())
-        if include_counts:
-            props['counts'] = {key: row[key] for key in ('nodes', 'properties', 'relationships')}
-        models.append(response_model(**props))
-    sorted_models = sorted(models, key=cmp_to_key(model_version_compare))
+    try:
+        rows = request.state.mdb.get_with_statement(
+            COUNTED_INVENTORY if include_counts else DEFAULT_INVENTORY, {}
+        )
+        response_model = ModelWithCounts if include_counts else ModelInfo
+        models = []
+        for row in rows:
+            props = dict(row['model'].items())
+            if include_counts:
+                if any(not isinstance(props.get(key), str) or not props[key].strip()
+                       for key in ('name', 'version')):
+                    raise ValueError('Missing model name or version')
+                props['counts'] = {key: row[key] for key in ('nodes', 'properties', 'relationships')}
+            models.append(response_model(**props))
+        sorted_models = sorted(models, key=cmp_to_key(model_version_compare))
+    except Exception as exc:
+        if not include_counts or (isinstance(exc, HTTPException) and exc.status_code == 404):
+            raise
+        raise HTTPException(status_code=503, detail="Model statistics unavailable.") from exc
 
     skip = request.state.skip or 0
     limit = request.state.limit
