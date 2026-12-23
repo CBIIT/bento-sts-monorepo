@@ -2,14 +2,39 @@ from fastapi import APIRouter, Depends, Request, HTTPException
 from typing import List
 from functools import cmp_to_key
 from ..dependencies import paging_params
-from ..converters import neo_to_py
-from ..pymodels import Model
+from ..pymodels import ModelInfo, ModelWithCounts
 from ..utility.version_utils import model_version_compare
 
 router = APIRouter(
     prefix="/models",
     tags=["models"],
     )
+
+
+# Count each entity type separately to avoid multiplying counts through joins.
+COUNTED_INVENTORY = """
+CALL {
+  MATCH (n:node)
+  WITH n.model AS name, n.version AS version, count(*) AS total
+  RETURN collect({name: name, version: version, total: total}) AS node_counts
+}
+CALL {
+  MATCH (p:property)
+  WITH p.model AS name, p.version AS version, count(*) AS total
+  RETURN collect({name: name, version: version, total: total}) AS property_counts
+}
+CALL {
+  MATCH (r:relationship)
+  WITH r.model AS name, r.version AS version, count(*) AS total
+  RETURN collect({name: name, version: version, total: total}) AS relationship_counts
+}
+MATCH (m:model)
+RETURN m AS model,
+  coalesce(head([c IN node_counts WHERE c.name = m.name AND c.version = m.version | c.total]), 0) AS nodes,
+  coalesce(head([c IN property_counts WHERE c.name = m.name AND c.version = m.version | c.total]), 0) AS properties,
+  coalesce(head([c IN relationship_counts WHERE c.name = m.name AND c.version = m.version | c.total]), 0) AS relationships
+"""
+DEFAULT_INVENTORY = 'MATCH (n0:model) RETURN n0 as model'
 
 
 @router.get(
@@ -22,15 +47,18 @@ router = APIRouter(
         422: {"description": "Bad parameters (skip or limit?)"},
     },
 )
-def models_get(request: Request) -> List[Model]:
+def models_get(request: Request, include_counts: bool = False) -> List[ModelWithCounts | ModelInfo]:
     rows = request.state.mdb.get_with_statement(
-        'MATCH (n0:model) RETURN n0 as model',
-        {}
+        COUNTED_INVENTORY if include_counts else DEFAULT_INVENTORY, {}
     )
-    sorted_models = sorted(
-        (neo_to_py(row['model']) for row in rows),
-        key=cmp_to_key(model_version_compare)
-    )
+    response_model = ModelWithCounts if include_counts else ModelInfo
+    models = []
+    for row in rows:
+        props = dict(row['model'].items())
+        if include_counts:
+            props['counts'] = {key: row[key] for key in ('nodes', 'properties', 'relationships')}
+        models.append(response_model(**props))
+    sorted_models = sorted(models, key=cmp_to_key(model_version_compare))
 
     skip = request.state.skip or 0
     limit = request.state.limit
