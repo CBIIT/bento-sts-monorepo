@@ -50,7 +50,8 @@ wheels = [
 
 [[package]]
 name = "bento-sts"
-version = "3.0.0"
+# TODO: Bump to 3.0.0 once the migration is complete; keep 2.6.0 until then.
+version = "2.6.0"
 source = { virtual = "." }
 dependencies = [
     { name = "cachetools" },
