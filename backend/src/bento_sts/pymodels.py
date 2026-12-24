@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import List, Literal
 from pydantic_core import Url
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Entity(BaseModel):
@@ -17,6 +17,23 @@ class Model(Entity):
     repository: Url | None = None
     is_latest_version: bool
     nanoid: str | None = None
+
+
+class CardCounts(BaseModel):
+    nodes: int = Field(ge=0, strict=True)
+    properties: int = Field(ge=0, strict=True)
+    relationships: int = Field(ge=0, strict=True)
+
+
+class ModelInfo(Model):
+    full_name: str | None = Field(
+        default=None,
+        description="Full model name stored in MDB; null when unavailable.",
+    )
+
+
+class ModelWithCounts(ModelInfo):
+    counts: CardCounts
 
 
 class Node(Entity):
