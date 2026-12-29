@@ -38,7 +38,7 @@ export interface components {
         ModelInfo: {
             /**
              * Full Name
-             * @description Full model name from MDB, or a verified server-side fallback; null when unknown.
+             * @description Full model name stored in MDB; null when unavailable.
              */
             full_name?: string | null;
             /** Handle */
@@ -65,7 +65,7 @@ export interface components {
             counts: components["schemas"]["CardCounts"];
             /**
              * Full Name
-             * @description Full model name from MDB, or a verified server-side fallback; null when unknown.
+             * @description Full model name stored in MDB; null when unavailable.
              */
             full_name?: string | null;
             /** Handle */
@@ -127,13 +127,6 @@ export interface operations {
             };
             /** @description Bad parameters (skip or limit?) */
             422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Model inventory unavailable (include_counts only). */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

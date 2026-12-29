@@ -4,7 +4,7 @@ React and TypeScript frontend for Browse Models.
 
 ## Run
 
-From `frontend/`:
+Start the backend, then run from `frontend/`:
 
 ```sh
 npm ci
@@ -19,10 +19,8 @@ Open http://127.0.0.1:25173.
 Set `BE_API_BASE_URL` in `.env`:
 
 ```ini
-BE_API_BASE_URL=
+BE_API_BASE_URL=http://127.0.0.1:8000
 ```
-
-Empty uses MSW mock data. Set a backend URL, such as `http://127.0.0.1:8000`, to use the real API. Restart after changing `.env`; rebuild for preview.
 
 ## Build and checks
 
