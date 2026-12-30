@@ -16,7 +16,7 @@
 .browse-sidebar .nav-item>img{flex-shrink:0}
 .browse-sidebar .nav-item>span{width:auto;font:inherit}
 .browse-sidebar .nav-item.active{gap:12px;color:#dfeff7;background:#4862cc}
-.browse-sidebar .unavailable{padding-left:30px;padding-right:30px;gap:15px;line-height:18px}
+.browse-sidebar .unavailable,.browse-sidebar .api-documentation{padding-left:30px;padding-right:30px;gap:15px;line-height:18px}
 .browse-sidebar .global-search{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
 .browse-sidebar .global-search .nav-item{height:21px;padding:0;width:204px}
 .browse-sidebar .global-search>:is(button,input){background:#fff;border:1px solid #41454799;border-radius:40px;min-height:38px;width:191px;font:400 14px/18px Inter,Arial,sans-serif;color:#414547;opacity:1}

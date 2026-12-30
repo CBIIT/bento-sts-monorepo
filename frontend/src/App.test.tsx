@@ -7,6 +7,18 @@ const response = [{ name: 'A', nanoid: 'A-3', version: '3.0.0', is_latest_versio
 const mount = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><App /></QueryClientProvider>);
 beforeEach(() => { window.location.hash = '#/'; vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(response), { status: 200 })))); });
 afterEach(() => vi.unstubAllGlobals());
+it('opens the local backend Swagger directly in expanded and collapsed sidebars', async () => {
+  mount();
+  await screen.findByRole('article');
+  const link = screen.getByRole('link', { name: 'API Documentation' });
+  expect(link).toHaveAttribute('href', 'http://localhost:8000/docs');
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(link).not.toHaveAttribute('aria-disabled');
+  expect(screen.queryByText(/API Documentation.*coming soon/)).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+  expect(screen.getByRole('link', { name: 'API Documentation' })).toBe(link);
+});
 it('toggles release-date sorting in mock mode and resets the page', async () => {
   vi.stubGlobal('__USE_INTERNAL_MOCK__', true);
   window.location.hash = '#/?all=true&skip=12';

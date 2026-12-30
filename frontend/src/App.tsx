@@ -81,14 +81,16 @@ function Browse() {
 }
 function BrowseSidebar({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) {
   const [collapsed, setCollapsed] = useState(false);
+  const docsUrl = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+    ? 'http://localhost:8000/docs' : '/docs';
   return <aside className={`sidebar browse-sidebar ${open ? 'is-open' : ''} ${collapsed ? 'is-collapsed' : ''}`}>
     <div className="brand"><a href="#/" aria-label="MDB STS home"><img className="brand-full" src={asset('logo')} alt="MDB STS" /><img className="brand-compact" src={asset('logo-compact')} alt="MDB STS" /></a><button className="collapse-sidebar" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><img src={asset(collapsed ? 'expand' : 'collapse')} alt="" /></button><button className="mobile-menu" aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? 'Close menu' : 'Menu'}</button></div>
     <nav id="main-navigation" aria-label="Main navigation"><p className="nav-caption">Explore</p><a className="nav-item active" aria-label="Browse Models" title="Browse Models" href="#/" aria-current="page"><img className="browse-expanded-icon" src={asset('browse')} alt="" /><img className="browse-collapsed-icon" src={asset('browse-inactive')} alt="" /><span>Browse Models</span></a>
       <span className="nav-item unavailable" aria-disabled="true" title="Search Terms is not available yet"><img src={asset('terms')} alt="" /><span>Search Terms</span></span>
       <span className="nav-item unavailable" aria-disabled="true" title="Compare Models is not available yet"><img src={asset('compare')} alt="" /><span>Compare Models</span></span>
-      <span className="nav-item unavailable api-documentation" aria-disabled="true" aria-label="API Documentation (unavailable)" title="API Documentation is not available yet"><img src={asset('api-documentation')} alt="" /><span>API Documentation</span></span>
+      <a className="nav-item api-documentation" href={docsUrl} target="_blank" rel="noopener noreferrer" aria-label="API Documentation" title="API Documentation (opens in a new tab)"><img src={asset('api-documentation')} alt="" /><span>API Documentation</span></a>
       <div className="global-search"><span className="nav-item unavailable" aria-disabled="true" title="Global Search is not available yet"><img src={asset('search')} alt="" /><span>Global Search</span></span><input type="search" aria-label="Global Search" placeholder="Search all of MDB-STS" disabled title="Global Search is not available yet" /></div>
-      <p className="usa-sr-only">Search Terms, Compare Models, API Documentation, and Global Search are coming soon.</p>
+      <p className="usa-sr-only">Search Terms, Compare Models, and Global Search are coming soon.</p>
     </nav>
   </aside>;
 }
